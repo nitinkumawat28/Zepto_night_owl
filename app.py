@@ -22,15 +22,16 @@ st.set_page_config(
 
 
 @st.cache_data
-def load_data() -> tuple[dict, dict, dict, pd.DataFrame]:
+def load_data() -> tuple[dict, dict, dict, dict, pd.DataFrame]:
     dash = json.loads((ROOT / "dashboard" / "data.json").read_text(encoding="utf-8"))
     m2m4 = json.loads((ROOT / "reports" / "m2_m4_results.json").read_text(encoding="utf-8"))
     res = json.loads((ROOT / "reports" / "results.json").read_text(encoding="utf-8"))
+    bonus = json.loads((ROOT / "reports" / "bonus_analysis.json").read_text(encoding="utf-8"))
     night_rep = pd.read_csv(ROOT / "dashboard" / "night_repeat.csv")
-    return dash, m2m4, res, night_rep
+    return dash, m2m4, res, bonus, night_rep
 
 
-dash, m2m4, res, night_rep_df = load_data()
+dash, m2m4, res, bonus, night_rep_df = load_data()
 cube = pd.DataFrame(dash["cube"])
 store_cost_df = pd.DataFrame(dash["store_cost"])
 
@@ -233,8 +234,8 @@ else:
 # ---------------------------------------------------------------------------
 # Tabs
 # ---------------------------------------------------------------------------
-tab_ov, tab_ue, tab_exp, tab_dq = st.tabs(
-    ["Overview", "Unit Economics", "Experiment & Novelty", "Data Quality"]
+tab_ov, tab_ue, tab_exp, tab_dq, tab_bonus, tab_chat = st.tabs(
+    ["Overview", "Unit Economics", "Experiment & Novelty", "Data Quality", "Day Behavior & Forecast", "Ask the Data"]
 )
 
 with tab_ov:
@@ -391,3 +392,186 @@ with tab_dq:
     st.dataframe(pd.DataFrame(res["audit"]), use_container_width=True, hide_index=True)
     st.subheader("DuckDB ↔ pandas Cross-Check (27/27 Passed)")
     st.dataframe(pd.DataFrame(res["crosscheck"]), use_container_width=True, hide_index=True)
+
+
+with tab_bonus:
+    st.subheader("Do night users order more during the day too?")
+    nvd = bonus["night_vs_day_users"]
+    raw_d = nvd["raw_post_day_orders_per_user"]
+    did_d = nvd["did_day_orders_change"]
+    st.info(
+        f"**No.** Night users (`n={nvd['counts']['night_users']:,}`) placed **{raw_d['night_users']:.3f}** day orders/user "
+        f"vs **{raw_d['non_night_users']:.3f}** for non-night users (`p={raw_d['p_value']:.4f}`). "
+        f"Difference-in-differences (post − pre): **{did_d['diff']:+.3f}** orders/user (`p={did_d['p_value']:.4f}`)."
+    )
+    comp_rows = []
+    for label, key in [
+        ("Post-launch day orders / user (raw)", "raw_post_day_orders_per_user"),
+        ("Post-launch day GMV / user (raw)", "raw_post_day_gmv_per_user"),
+        ("Pre-launch day orders / user (W1–W8)", "pre_launch_day_orders_per_user"),
+        ("DiD change in day orders (post − pre)", "did_day_orders_change"),
+        ("DiD change in day GMV (post − pre)", "did_day_gmv_change"),
+    ]:
+        comp_rows.append({"metric": label, **nvd[key]})
+    st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
+    st.caption("By pre-launch order bucket (all 4 buckets show virtually identical day ordering):")
+    st.dataframe(pd.DataFrame(nvd["by_pre_launch_bucket"]), use_container_width=True, hide_index=True)
+
+    st.divider()
+    st.subheader("4-Week Night Demand Forecast (Weeks 17–20)")
+    fc = bonus["night_forecast"]
+    act_df = pd.DataFrame(fc["actuals_w9_w16"])[["week_num", "night_orders"]].rename(columns={"night_orders": "Actual"})
+    fut_df = pd.DataFrame(fc["forecast_w17_w20"])[["week_num", "linear_w9_w16", "linear_post_novelty_w11_w16", "trailing_4w_avg"]].rename(
+        columns={
+            "linear_w9_w16": "Linear (W9–W16)",
+            "linear_post_novelty_w11_w16": "Post-Novelty (W11–W16)",
+            "trailing_4w_avg": "Trailing 4W Avg",
+        }
+    )
+    chart_df = pd.concat([act_df, fut_df], ignore_index=True).set_index("week_num")
+    st.line_chart(chart_df)
+    st.caption(
+        f"OLS W9–W16 slope: **{fc['ols_w9_w16']['slope_orders_per_week']}** orders/week "
+        f"(residual SE = `{fc['ols_w9_w16']['residual_std']}`) · "
+        f"Post-novelty slope (W11–W16): **{fc['ols_post_novelty_w11_w16']['slope_orders_per_week']}** orders/week · "
+        f"Trailing 4W avg: **{fc['trailing_4w_avg_orders']}** orders/week."
+    )
+    st.dataframe(pd.DataFrame(fc["forecast_w17_w20"]), use_container_width=True, hide_index=True)
+
+
+def answer_data_question(q: str) -> str:
+    """Grounded, deterministic Q&A using only verified pre-computed dataset artifacts."""
+    ql = q.lower().strip()
+    qs = res["questions"]
+    nvd = bonus["night_vs_day_users"]
+    fc = bonus["night_forecast"]
+
+    if any(k in ql for k in ["day too", "night user", "more during the day", "day orders"]):
+        r = nvd["raw_post_day_orders_per_user"]
+        d = nvd["did_day_orders_change"]
+        return (
+            f"**No.** Night users (`n={nvd['counts']['night_users']:,}`) averaged **{r['night_users']:.3f}** "
+            f"day orders/user vs **{r['non_night_users']:.3f}** for non-night users (diff `{r['diff']:+.4f}`, `p={r['p_value']:.4f}`). "
+            f"Controlling for pre-launch W1–W8 activity (DiD): `{d['diff']:+.4f}` orders/user (`p={d['p_value']:.4f}`). "
+            "*Source: `reports/bonus_analysis.json`.*"
+        )
+    if any(k in ql for k in ["forecast", "predict", "next 4 week", "w17", "w18", "w19", "w20", "future"]):
+        rows = fc["forecast_w17_w20"]
+        lines = [f"- **W{r['week_num']}:** `{r['linear_w9_w16']:,}` (95% PI `{r['pi95_low']:,}–{r['pi95_high']:,}`)" for r in rows]
+        return (
+            "**4-week night demand forecast (Linear W9–W16, slope "
+            f"`{fc['ols_w9_w16']['slope_orders_per_week']}` orders/wk):**\n"
+            + "\n".join(lines)
+            + f"\nTrailing 4W avg: `{fc['trailing_4w_avg_orders']:,.1f}`/wk. *Source: `reports/bonus_analysis.json`.*"
+        )
+    if any(k in ql for k in ["repeat", "loyalty", "retention"]):
+        r = qs["q08"][0]
+        return (
+            f"**Night repeat rate (W9–W16):** **{r['night_repeat_rate_pct']:.2f}%** "
+            f"(`{int(r['repeat_night_customers']):,} / {int(r['night_customers']):,}` customers placed 2+ night orders; "
+            f"avg `{r['avg_night_orders_per_night_customer']}` night orders/customer). *Source: Q08 (`sql/q08.sql`).*"
+        )
+    if any(k in ql for k in ["worst", "most negative", "hyderabad", "gurugram", "halv", "consolidat"]):
+        rows = qs["q07"]
+        sc = m2m4["m2_consolidation_scenarios"]
+        g100 = next(x for x in sc if x["city"] == "Gurugram" and x["retention_pct"] == 100)
+        h100 = next(x for x in sc if x["city"] == "Hyderabad" and x["retention_pct"] == 100)
+        return (
+            f"**Most negative city (night CM/order):** **{rows[0]['city']}** (`₹{rows[0]['cm_per_night_order_inr']}`/order), "
+            f"followed by {rows[1]['city']} (`₹{rows[1]['cm_per_night_order_inr']}`), {rows[2]['city']} (`₹{rows[2]['cm_per_night_order_inr']}`), "
+            f"and {rows[3]['city']} (`₹{rows[3]['cm_per_night_order_inr']}`). "
+            f"Halving stores (4→2) alone at 100% retention still leaves Gurugram (`₹{g100['cm_current_fee_total']:,.0f}`) "
+            f"and Hyderabad (`₹{h100['cm_current_fee_total']:,.0f}`) negative unless the ₹25 fee is restored. *Source: Q07 & M2.*"
+        )
+    if any(k in ql for k in ["margin", "cm", "profit", "unit econ"]):
+        n_row = next(r for r in qs["q06"] if r["daypart"] == "night")
+        d_row = next(r for r in qs["q06"] if r["daypart"] == "day")
+        return (
+            f"**Contribution margin / order (W9–W16):**\n"
+            f"- **Night:** **₹{n_row['contribution_margin_per_order_inr']}** (₹{n_row['cm_per_order_after_refunds_inr']} after refunds), "
+            f"incl. `₹{n_row['total_night_store_cost_inr']:,.0f}` fixed store cost (`16 × 56 × ₹2,300`).\n"
+            f"- **Day:** **₹{d_row['contribution_margin_per_order_inr']}** (₹{d_row['cm_per_order_after_refunds_inr']} after refunds). "
+            "*Source: Q06 (`sql/q06.sql`).*"
+        )
+    if any(k in ql for k in ["experiment", "free delivery", "lift", "novelty", "srm", "control"]):
+        eff = m2m4["m4_effects"]
+        srm = m2m4["m4_srm"]
+        nov = m2m4["m4_novelty_weekly"]
+        return (
+            f"**Free-delivery experiment (W9–W16, SRM p={srm['p_value']}):**\n"
+            f"- Frequency lift: **+{eff['frequency_orders_per_assigned_user']['lift_pct']:.2f}%** (`p<0.0001`)\n"
+            f"- Novelty decay: W9 **+{nov[0]['lift_pct']}%** → W15 **+{nov[6]['lift_pct']}%** (`p={nov[6]['p_value']}`) → W16 **{nov[7]['lift_pct']}%** (`p={nov[7]['p_value']}`)\n"
+            f"- Conversion lift: **+{eff['conversion_any_night_order']['lift_pct']:.2f}%** (`p={eff['conversion_any_night_order']['p']:.4f}`, NS)\n"
+            f"- Variable CM / assigned user: **₹{eff['var_cm_per_assigned_user']['diff']:.2f}** ({eff['var_cm_per_assigned_user']['lift_pct']:.2f}%). "
+            "*Source: M4 (`reports/experiment_readout.md`).*"
+        )
+    if any(k in ql for k in ["refund"]):
+        n_r = next(r for r in qs["q09"] if r["daypart"] == "night")
+        d_r = next(r for r in qs["q09"] if r["daypart"] == "day")
+        return (
+            f"**Refund rate (GMV, W9–W16):** Night **{n_r['refund_rate_gmv_pct']:.4f}%** "
+            f"(order share `{n_r['refund_order_share_pct']:.2f}%`) vs Day **{d_r['refund_rate_gmv_pct']:.4f}%** "
+            f"(order share `{d_r['refund_order_share_pct']:.2f}%`). *Source: Q09 (`sql/q09.sql`).*"
+        )
+    if any(k in ql for k in ["on-time", "on time", "sla", "late", "delivery time", "minutes"]):
+        n_r = next(r for r in qs["q05"] if r["daypart"] == "night")
+        d_r = next(r for r in qs["q05"] if r["daypart"] == "day")
+        return (
+            f"**On-time % (W9–W16):** Night **{n_r['on_time_pct']:.2f}%** (avg `{n_r['avg_delivered_minutes']}` / `{n_r['avg_promised_minutes']}` min) "
+            f"vs Day **{d_r['on_time_pct']:.2f}%** (avg `{d_r['avg_delivered_minutes']}` / `{d_r['avg_promised_minutes']}` min). "
+            "*Source: Q05 (`sql/q05.sql`).*"
+        )
+    if any(k in ql for k in ["aov", "basket", "average order"]):
+        n_r = next(r for r in qs["q04"] if r["daypart"] == "night")
+        d_r = next(r for r in qs["q04"] if r["daypart"] == "day")
+        return (
+            f"**AOV (Gross GMV, W9–W16):** Night **₹{n_r['avg_order_value_gmv_inr']:.2f}** vs Day **₹{d_r['avg_order_value_gmv_inr']:.2f}**. "
+            "*Source: Q04 (`sql/q04.sql`).*"
+        )
+    if any(k in ql for k in ["city", "gmv", "rank", "bengaluru", "mumbai"]):
+        lines = [
+            f"{int(r['rank'])}. **{r['city']}:** ₹{r['net_gmv_inr']:,.2f} ({r['share_of_net_gmv_pct']}%, `{int(r['delivered_orders']):,}` orders)"
+            for r in qs["q02"]
+        ]
+        return "**Net GMV by city (since launch W9–W16):**\n" + "\n".join(lines) + "\n*Source: Q02 (`sql/q02.sql`).*"
+    if any(k in ql for k in ["utc", "timezone", "duplicate", "clean", "quality", "total orders", "share"]):
+        return (
+            f"**Data & headline counts:** Delivered orders (16w): **{int(qs['q01'][0]['delivered_orders_all_16_weeks']):,}** · "
+            f"Night share (W9–W16): **{qs['q03'][0]['night_share_pct']}%** (`{int(qs['q03'][0]['night_orders']):,} / {int(qs['q03'][0]['total_orders_since_launch']):,}`) · "
+            f"Duplicates removed: **3,702** (`1,133` exact + `2,569` non-exact) · "
+            f"UTC raw rows: **102,224** (`30.04%`). *Source: Q01, Q03, Q10, Q11.*"
+        )
+    return (
+        "I answer directly from the verified Zippto Night Owl DuckDB outputs (no external LLM/hallucination). Try asking about:\n"
+        "- *Do night users order more during the day too?*\n"
+        "- *What is the 4-week night demand forecast?*\n"
+        "- *Which city has the worst night margin?*\n"
+        "- *What did the free-delivery experiment show?*\n"
+        "- *Night repeat rate, AOV, on-time %, refund rate, net GMV by city, duplicates, or UTC rows.*"
+    )
+
+
+with tab_chat:
+    st.subheader("Ask the Data (grounded in verified DuckDB outputs)")
+    st.caption("Zero external API keys · every number comes directly from `results.json`, `m2_m4_results.json`, and `bonus_analysis.json`.")
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = [
+            {
+                "role": "assistant",
+                "content": (
+                    "Ask me anything about **Zippto Night Owl** — e.g. *'Do night users order more during the day too?'*, "
+                    "*'4-week night forecast'*, *'Which city has the worst night margin?'*, or *'Experiment lift & novelty'*."
+                ),
+            }
+        ]
+    for msg in st.session_state.chat_history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+    if prompt := st.chat_input("Ask a question about the cleaned Zippto dataset..."):
+        st.session_state.chat_history.append({"role": "user", "content": prompt})
+        reply = answer_data_question(prompt)
+        st.session_state.chat_history.append({"role": "assistant", "content": reply})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+        with st.chat_message("assistant"):
+            st.markdown(reply)

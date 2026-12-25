@@ -1,0 +1,205 @@
+{
+  "night_vs_day_users": {
+    "counts": {
+      "total_users": 42000,
+      "night_users": 8968,
+      "non_night_users": 33032,
+      "day_only_active_users": 28612
+    },
+    "raw_post_day_orders_per_user": {
+      "night_users": 3.4391,
+      "non_night_users": 3.4373,
+      "diff": 0.0018,
+      "lift_pct": 0.05,
+      "ci_lo": -0.0694,
+      "ci_hi": 0.0731,
+      "p_value": 0.96021
+    },
+    "raw_post_day_gmv_per_user": {
+      "night_users": 1976.5447,
+      "non_night_users": 1978.0213,
+      "diff": -1.4766,
+      "lift_pct": -0.07,
+      "ci_lo": -44.075,
+      "ci_hi": 41.1218,
+      "p_value": 0.945834
+    },
+    "pre_launch_day_orders_per_user": {
+      "night_users": 3.4539,
+      "non_night_users": 3.3991,
+      "diff": 0.0548,
+      "lift_pct": 1.61,
+      "ci_lo": -0.0162,
+      "ci_hi": 0.1258,
+      "p_value": 0.130157
+    },
+    "pre_launch_day_gmv_per_user": {
+      "night_users": 1991.0789,
+      "non_night_users": 1960.8684,
+      "diff": 30.2105,
+      "lift_pct": 1.54,
+      "ci_lo": -12.3464,
+      "ci_hi": 72.7674,
+      "p_value": 0.164112
+    },
+    "did_day_orders_change": {
+      "night_users": -0.0148,
+      "non_night_users": 0.0382,
+      "diff": -0.053,
+      "lift_pct": -138.85,
+      "ci_lo": -0.1141,
+      "ci_hi": 0.0081,
+      "p_value": 0.088876
+    },
+    "did_day_gmv_change": {
+      "night_users": -14.5342,
+      "non_night_users": 17.1529,
+      "diff": -31.6871,
+      "lift_pct": -184.73,
+      "ci_lo": -70.5706,
+      "ci_hi": 7.1965,
+      "p_value": 0.110211
+    },
+    "vs_day_only_active_post_day_orders": {
+      "night_users": 3.4391,
+      "non_night_users": 3.9683,
+      "diff": -0.5292,
+      "lift_pct": -13.34,
+      "ci_lo": -0.601,
+      "ci_hi": -0.4574,
+      "p_value": 0.0
+    },
+    "by_pre_launch_bucket": [
+      {
+        "pre_bucket": "0 pre orders",
+        "night_users_n": 1193,
+        "non_night_users_n": 4563,
+        "night_user_post_day_orders": 1.212,
+        "non_night_user_post_day_orders": 1.279,
+        "diff": -0.067
+      },
+      {
+        "pre_bucket": "1-2 pre orders",
+        "night_users_n": 2998,
+        "non_night_users_n": 11166,
+        "night_user_post_day_orders": 2.201,
+        "non_night_user_post_day_orders": 2.213,
+        "diff": -0.012
+      },
+      {
+        "pre_bucket": "3-5 pre orders",
+        "night_users_n": 2894,
+        "non_night_users_n": 10633,
+        "night_user_post_day_orders": 3.677,
+        "non_night_user_post_day_orders": 3.716,
+        "diff": -0.039
+      },
+      {
+        "pre_bucket": "6+ pre orders",
+        "night_users_n": 1883,
+        "non_night_users_n": 6670,
+        "night_user_post_day_orders": 6.455,
+        "non_night_user_post_day_orders": 6.518,
+        "diff": -0.063
+      }
+    ]
+  },
+  "night_forecast": {
+    "actuals_w9_w16": [
+      {
+        "week_num": 9,
+        "night_orders": 3946,
+        "night_gmv": 1850449.86,
+        "night_var_cm": 182792.6
+      },
+      {
+        "week_num": 10,
+        "night_orders": 3766,
+        "night_gmv": 1810532.71,
+        "night_var_cm": 185692.85
+      },
+      {
+        "week_num": 11,
+        "night_orders": 3791,
+        "night_gmv": 1796406.79,
+        "night_var_cm": 183980.95
+      },
+      {
+        "week_num": 12,
+        "night_orders": 3560,
+        "night_gmv": 1686686.26,
+        "night_var_cm": 172792.23
+      },
+      {
+        "week_num": 13,
+        "night_orders": 3538,
+        "night_gmv": 1682837.46,
+        "night_var_cm": 173670.74
+      },
+      {
+        "week_num": 14,
+        "night_orders": 3637,
+        "night_gmv": 1737779.54,
+        "night_var_cm": 179756.68
+      },
+      {
+        "week_num": 15,
+        "night_orders": 3567,
+        "night_gmv": 1686725.7,
+        "night_var_cm": 173420.38
+      },
+      {
+        "week_num": 16,
+        "night_orders": 3538,
+        "night_gmv": 1688735.94,
+        "night_var_cm": 177180.14
+      }
+    ],
+    "ols_w9_w16": {
+      "slope_orders_per_week": -51.61,
+      "intercept": 4312.96,
+      "residual_std": 88.3
+    },
+    "ols_post_novelty_w11_w16": {
+      "slope_orders_per_week": -32.71,
+      "intercept": 4046.81
+    },
+    "trailing_4w_avg_orders": 3570.0,
+    "avg_var_cm_per_night_order": 48.74,
+    "weekly_fixed_store_cost_16_stores": 257600.0,
+    "forecast_w17_w20": [
+      {
+        "week_num": 17,
+        "linear_w9_w16": 3436,
+        "pi95_low": 3162,
+        "pi95_high": 3710,
+        "linear_post_novelty_w11_w16": 3491,
+        "trailing_4w_avg": 3570
+      },
+      {
+        "week_num": 18,
+        "linear_w9_w16": 3384,
+        "pi95_low": 3091,
+        "pi95_high": 3678,
+        "linear_post_novelty_w11_w16": 3458,
+        "trailing_4w_avg": 3570
+      },
+      {
+        "week_num": 19,
+        "linear_w9_w16": 3332,
+        "pi95_low": 3017,
+        "pi95_high": 3648,
+        "linear_post_novelty_w11_w16": 3425,
+        "trailing_4w_avg": 3570
+      },
+      {
+        "week_num": 20,
+        "linear_w9_w16": 3281,
+        "pi95_low": 2942,
+        "pi95_high": 3620,
+        "linear_post_novelty_w11_w16": 3393,
+        "trailing_4w_avg": 3570
+      }
+    ]
+  }
+}
