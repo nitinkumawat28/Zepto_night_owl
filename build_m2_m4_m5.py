@@ -253,7 +253,26 @@ def main() -> None:
         ).df()
 
         # ------------------------------------------------------------------
-        # M5 Dashboard pre-aggregated cube (city x hour_band x week x experiment_group)
+        # M2 Consolidation scenarios: Gurugram & Hyderabad 4 -> 2 night stores
+        # ------------------------------------------------------------------
+        m2_consol_base = con.execute(
+            """
+            SELECT
+                city,
+                COUNT(*) AS orders,
+                SUM(net_revenue - rider_cost - packaging_cost) AS var_cm,
+                SUM(CASE WHEN delivery_fee = 0 THEN 25.0 ELSE 0.0 END) AS waived_fee_total,
+                4 * 56 * 2300.0 AS fixed_4_stores,
+                2 * 56 * 2300.0 AS fixed_2_stores
+            FROM clean_delivered_orders
+            WHERE is_since_launch = TRUE AND is_night = TRUE
+            GROUP BY city
+            ORDER BY city
+            """
+        ).df()
+
+        # ------------------------------------------------------------------
+        # M5 Dashboard pre-aggregated cube (city x store_id x hour_band x week x experiment_group)
         # Includes ALL 16 weeks (W1-W16) so users can inspect pre/post launch too.
         # ------------------------------------------------------------------
         dash_cube = con.execute(
@@ -263,6 +282,7 @@ def main() -> None:
                     o.order_id,
                     o.customer_id,
                     o.city,
+                    o.store_id,
                     CASE
                         WHEN o.order_hour_ist BETWEEN 0 AND 3 THEN '00-03 Night'
                         WHEN o.order_hour_ist BETWEEN 4 AND 5 THEN '04-05 Early AM'
@@ -286,11 +306,11 @@ def main() -> None:
             )
             SELECT
                 city,
+                store_id,
                 hour_band,
                 week_num,
                 experiment_group,
                 COUNT(*) AS orders,
-                COUNT(DISTINCT customer_id) AS customers,
                 ROUND(SUM(gmv), 2) AS gmv,
                 ROUND(SUM(refunded_gmv), 2) AS refunded_gmv,
                 ROUND(SUM(net_revenue), 2) AS net_revenue,
@@ -298,53 +318,40 @@ def main() -> None:
                 ROUND(SUM(packaging_cost), 2) AS packaging_cost,
                 SUM(CASE WHEN is_on_time THEN 1 ELSE 0 END) AS on_time_orders
             FROM base
-            GROUP BY city, hour_band, week_num, experiment_group
-            ORDER BY week_num, city, hour_band, experiment_group
+            GROUP BY city, store_id, hour_band, week_num, experiment_group
+            ORDER BY week_num, city, store_id, hour_band, experiment_group
             """
         ).df()
 
-        # Repeat customer summary at city x hour_band x experiment_group (post-launch)
-        dash_repeat = con.execute(
+        # Exact night repeat customer table (city, store_id, week_num, experiment_group, customer_id, night_orders)
+        # Enables exact distinct-customer 2+ night repeat rate across any filter combination.
+        dash_night_cust = con.execute(
             """
-            WITH cust_orders AS (
-                SELECT
-                    o.city,
-                    CASE
-                        WHEN o.order_hour_ist BETWEEN 0 AND 3 THEN '00-03 Night'
-                        WHEN o.order_hour_ist BETWEEN 4 AND 5 THEN '04-05 Early AM'
-                        WHEN o.order_hour_ist BETWEEN 6 AND 21 THEN '06-21 Core Day'
-                        ELSE '22-23 Late Eve'
-                    END AS hour_band,
-                    u.experiment_group,
-                    o.customer_id,
-                    COUNT(*) AS cnt
-                FROM clean_delivered_orders o
-                JOIN experiment_users_clean u USING (customer_id)
-                WHERE o.is_since_launch = TRUE
-                GROUP BY 1, 2, 3, 4
-            )
             SELECT
-                city,
-                hour_band,
-                experiment_group,
-                COUNT(*) AS customers,
-                SUM(CASE WHEN cnt >= 2 THEN 1 ELSE 0 END) AS repeat_customers
-            FROM cust_orders
-            GROUP BY 1, 2, 3
-            ORDER BY 1, 2, 3
+                o.city,
+                o.store_id,
+                FLOOR(DATEDIFF('day', DATE '2026-08-03', o.order_date_ist) / 7)::INT + 1 AS week_num,
+                u.experiment_group,
+                o.customer_id,
+                COUNT(*)::INT AS night_orders
+            FROM clean_delivered_orders o
+            JOIN experiment_users_clean u USING (customer_id)
+            WHERE o.is_night = TRUE
+            GROUP BY 1, 2, 3, 4, 5
             """
         ).df()
 
-        # Night store-night cost per city x week (post-launch W9-W16)
+        # Night store-night cost per city x store_id x week (post-launch W9-W16)
         dash_store_cost = con.execute(
             """
             SELECT
                 city,
+                store_id,
                 FLOOR(DATEDIFF('day', DATE '2026-08-03', night_date) / 7)::INT + 1 AS week_num,
                 SUM(night_store_cost_inr) AS store_cost
             FROM night_store_nights
-            GROUP BY 1, 2
-            ORDER BY 2, 1
+            GROUP BY 1, 2, 3
+            ORDER BY 3, 1, 2
             """
         ).df()
 
@@ -451,11 +458,40 @@ def main() -> None:
     print("\n=== M4 NOVELTY CHECK (W9-W16) ===")
     print(pd.DataFrame(novelty_rows).to_string(index=False))
 
+    # Consolidation scenarios (4 -> 2 stores in Gurugram & Hyderabad)
+    consol_scenarios = []
+    for _, r in m2_consol_base.iterrows():
+        city_name = str(r["city"])
+        if city_name not in ("Gurugram", "Hyderabad"):
+            continue
+        ords = int(r["orders"])
+        var_cm = float(r["var_cm"])
+        waived = float(r["waived_fee_total"])
+        fixed_2 = float(r["fixed_2_stores"])
+        for ret in (1.0, 0.9, 0.8):
+            ret_ords = ords * ret
+            cm_cur = var_cm * ret - fixed_2
+            cm_fee = (var_cm + waived) * ret - fixed_2
+            consol_scenarios.append({
+                "city": city_name,
+                "retention_pct": int(ret * 100),
+                "retained_orders": round(ret_ords, 0),
+                "fixed_2_store_cost": round(fixed_2, 2),
+                "cm_current_fee_total": round(cm_cur, 2),
+                "cm_current_fee_per_order": round(cm_cur / ret_ords, 2),
+                "cm_if_25_fee_restored_total": round(cm_fee, 2),
+                "cm_if_25_fee_restored_per_order": round(cm_fee / ret_ords, 2),
+            })
+
+    print("\n=== M2 CONSOLIDATION SCENARIOS (4 -> 2 NIGHT STORES) ===")
+    print(pd.DataFrame(consol_scenarios).to_string(index=False))
+
     # Save structured outputs
     m2_m4_payload = {
         "m2_by_hour_band": m2_band.to_dict(orient="records"),
         "m2_by_hour_band_city": m2_city.to_dict(orient="records"),
         "m2_night_var_vs_fixed": m2_night_var_vs_fixed.to_dict(orient="records"),
+        "m2_consolidation_scenarios": consol_scenarios,
         "m4_srm": {
             "n_total": n_tot,
             "n_free_delivery": n_fd,
@@ -472,18 +508,27 @@ def main() -> None:
     }
     (REPORTS_DIR / "m2_m4_results.json").write_text(json.dumps(m2_m4_payload, indent=2), encoding="utf-8")
 
+    # Compact night-customer file for exact distinct-customer repeat rate in app.py & HTML dashboard
+    night_cust_path = DASH_DIR / "night_repeat.csv"
+    dash_night_cust.to_csv(night_cust_path, index=False)
+
+    # Verify default post-launch night repeat rate = 85.72%
+    nc_post = dash_night_cust[dash_night_cust["week_num"] >= 9].groupby("customer_id")["night_orders"].sum()
+    default_rep_pct = 100.0 * (nc_post >= 2).mean()
+    print(f"\nVerified default night repeat rate (W9-W16): {default_rep_pct:.2f}% ({int((nc_post >= 2).sum())}/{len(nc_post)})")
+
     # Dashboard data payload (self-contained JSON embedded later in HTML)
     dash_payload = {
         "cube": dash_cube.to_dict(orient="records"),
-        "repeat": dash_repeat.to_dict(orient="records"),
         "store_cost": dash_store_cost.to_dict(orient="records"),
         "cities": sorted(dash_cube["city"].unique().tolist()),
+        "stores": sorted(dash_cube["store_id"].unique().tolist()),
         "hour_bands": ["00-03 Night", "04-05 Early AM", "06-21 Core Day", "22-23 Late Eve"],
         "weeks": sorted(int(w) for w in dash_cube["week_num"].unique().tolist()),
         "groups": ["control", "free_delivery"],
     }
     (DASH_DIR / "data.json").write_text(json.dumps(dash_payload), encoding="utf-8")
-    print(f"\nSaved {REPORTS_DIR / 'm2_m4_results.json'} and {DASH_DIR / 'data.json'}")
+    print(f"Saved {REPORTS_DIR / 'm2_m4_results.json'}, {DASH_DIR / 'data.json'}, and {night_cust_path} ({night_cust_path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

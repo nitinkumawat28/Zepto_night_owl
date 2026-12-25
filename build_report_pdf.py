@@ -124,14 +124,31 @@ def main() -> None:
   .cover {
     background: #0f172a;
     color: #f8fafc;
-    padding: 36px 32px;
+    padding: 48px 36px;
     border-radius: 10px;
     margin-bottom: 18px;
   }
-  .cover h1 { margin: 0 0 8px; font-size: 24pt; }
-  .cover p { margin: 4px 0; color: #cbd5e1; font-size: 11pt; }
+  .cover h1 { margin: 0 0 10px; font-size: 26pt; }
+  .cover p { margin: 5px 0; color: #cbd5e1; font-size: 11pt; }
+  .cover a { color: #93c5fd; text-decoration: none; }
+  .cover code { background: #334155; color: #f8fafc; }
+  .cover-links {
+    margin-top: 22px;
+    padding: 14px 18px;
+    background: #1e293b;
+    border-radius: 8px;
+    font-size: 9.8pt;
+    line-height: 1.7;
+  }
   .section { page-break-before: always; }
-  .section.first { page-break-before: auto; }
+  .cfo-page { font-size: 8.6pt; line-height: 1.32; }
+  .cfo-page h2 { font-size: 12pt; margin: 6px 0 3px; }
+  .cfo-page h3 { font-size: 9.6pt; margin: 7px 0 3px; }
+  .cfo-page p { margin: 3px 0; }
+  .cfo-page ul { margin: 3px 0 5px 16px; }
+  .cfo-page li { margin: 2px 0; }
+  .cfo-page table { font-size: 7.9pt; margin: 5px 0; }
+  .cfo-page th, .cfo-page td { padding: 3px 5px; }
   .section-banner {
     border-bottom: 2px solid #4f46e5;
     color: #312e81;
@@ -181,13 +198,20 @@ def main() -> None:
   <p>India AI Open, Round 2 · Data Analyst (Build)</p>
   <p>Covers M1 Data Quality · M2 Unit Economics · M3 12 Business Questions · M4 Experiment Readout · M6 CFO Memo · M7 AI Judgment</p>
   <p style="margin-top:12px;font-size:9.5pt;color:#94a3b8;">Engine: DuckDB 2.0.1 + Python (pandas cross-check 27/27 passed) · Window: Aug 3 – Nov 22, 2026 IST (Night launched Sep 28, 2026)</p>
+  <div class="cover-links">
+    <strong>Project Links</strong><br>
+    GitHub Repository (SQL &amp; code): <a href="https://github.com/nitinkumawat28/Zepto_night_owl">https://github.com/nitinkumawat28/Zepto_night_owl</a><br>
+    Report PDF: <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf</a><br>
+    Interactive Dashboard (HTML in repo): <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html</a><br>
+    Streamlit Dashboard Entrypoint: <code>app.py</code> (in repo root)
+  </div>
 </div>
 """
     ]
 
     for idx, (title, fname) in enumerate(SECTIONS):
         md_text = (REPORTS / fname).read_text(encoding="utf-8")
-        cls = "section first" if idx == 0 else "section"
+        cls = "section cfo-page" if fname == "cfo_memo.md" else "section"
         parts.append(f'<div class="{cls}"><div class="section-banner">{html.escape(title)}</div>{md_to_html(md_text)}</div>')
 
     parts.append("</body></html>")

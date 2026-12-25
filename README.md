@@ -30,9 +30,9 @@ Engine: **DuckDB 2.0.1 + Python** (with independent `pandas` cross-check: **27/2
 
 ## Key Headline Findings
 
-- **Decision:** End the night ₹0 delivery-fee waiver immediately; keep night delivery in Bengaluru & Mumbai and consolidate Gurugram & Hyderabad from 4 to 2 night-enabled stores each.
+- **Decision:** End the blanket ₹0 night delivery-fee waiver. Keep Bengaluru & Mumbai at 4 night stores each; consolidate Gurugram & Hyderabad (4 → 2) **only paired with restoring the ₹25 delivery fee** (halving stores alone leaves both slightly negative even at 100% order retention: `−₹7,780` and `−₹6,296`).
 - **Unit economics (M2):** Night orders are **variable-margin positive (+₹48.71/order)** before fixed store overhead, but **−₹21.52/order fully loaded** (`−₹631,513` across 8 weeks) due to `₹2,060,800` in fixed night store cost (`16 stores × 56 nights × ₹2,300`).
-- **Experiment (M4):** Randomisation passed cleanly (`SRM p = 0.3389`). No conversion lift (`p = 0.377`) or AOV lift (`p = 0.707`). The **+14.85%** headline frequency lift decayed from **+36.57% (W9)** to **−0.03% (W16, `p = 0.994`)** while reducing variable CM by **−₹12.48/assigned user (−30.96%)**.
+- **Experiment (M4):** Randomisation passed cleanly (`SRM p = 0.3389`). No conversion lift (`p = 0.377`) or AOV lift (`p = 0.707`). Strong evidence of novelty decay: frequency lift fell from **+36.57% (W9)** and **+27.19% (W10)** to **+10–14% (W11–W14)**, turning statistically insignificant in **W15 (+7.47%, `p = 0.062`)** and flat in **W16 (−0.03%, `p = 0.994`)**, while reducing variable CM by **−₹12.48/assigned user (−30.96%)**.
 
 ---
 
@@ -79,11 +79,3 @@ python build_dashboard.py   # Offline HTML dashboard
 python build_report_pdf.py  # Consolidated PDF report
 streamlit run app.py        # Launch Streamlit dashboard locally
 ```
-
-## Publish Your Public Submission Links
-
-1. Create a **public** GitHub repository and push this folder (`git init`, `git add .`, `git commit -m "Zippto Night Owl submission"`, `git remote add origin <URL>`, `git push -u origin main`).
-   - `.gitignore` keeps all raw CSV/JSON files, `*.duckdb`, and `powerbi/data/*.csv` out of git.
-2. Go to **https://share.streamlit.io** → **New app** → pick your public GitHub repo → Main file path: **`app.py`** → **Deploy**.
-   - Copy the generated `https://...streamlit.app` URL as your **live dashboard link**.
-3. Your public report doc link is live at: `https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf`.

@@ -15,14 +15,31 @@
   .cover {
     background: #0f172a;
     color: #f8fafc;
-    padding: 36px 32px;
+    padding: 48px 36px;
     border-radius: 10px;
     margin-bottom: 18px;
   }
-  .cover h1 { margin: 0 0 8px; font-size: 24pt; }
-  .cover p { margin: 4px 0; color: #cbd5e1; font-size: 11pt; }
+  .cover h1 { margin: 0 0 10px; font-size: 26pt; }
+  .cover p { margin: 5px 0; color: #cbd5e1; font-size: 11pt; }
+  .cover a { color: #93c5fd; text-decoration: none; }
+  .cover code { background: #334155; color: #f8fafc; }
+  .cover-links {
+    margin-top: 22px;
+    padding: 14px 18px;
+    background: #1e293b;
+    border-radius: 8px;
+    font-size: 9.8pt;
+    line-height: 1.7;
+  }
   .section { page-break-before: always; }
-  .section.first { page-break-before: auto; }
+  .cfo-page { font-size: 8.6pt; line-height: 1.32; }
+  .cfo-page h2 { font-size: 12pt; margin: 6px 0 3px; }
+  .cfo-page h3 { font-size: 9.6pt; margin: 7px 0 3px; }
+  .cfo-page p { margin: 3px 0; }
+  .cfo-page ul { margin: 3px 0 5px 16px; }
+  .cfo-page li { margin: 2px 0; }
+  .cfo-page table { font-size: 7.9pt; margin: 5px 0; }
+  .cfo-page th, .cfo-page td { padding: 3px 5px; }
   .section-banner {
     border-bottom: 2px solid #4f46e5;
     color: #312e81;
@@ -72,40 +89,42 @@
   <p>India AI Open, Round 2 · Data Analyst (Build)</p>
   <p>Covers M1 Data Quality · M2 Unit Economics · M3 12 Business Questions · M4 Experiment Readout · M6 CFO Memo · M7 AI Judgment</p>
   <p style="margin-top:12px;font-size:9.5pt;color:#94a3b8;">Engine: DuckDB 2.0.1 + Python (pandas cross-check 27/27 passed) · Window: Aug 3 – Nov 22, 2026 IST (Night launched Sep 28, 2026)</p>
+  <div class="cover-links">
+    <strong>Project Links</strong><br>
+    GitHub Repository (SQL &amp; code): <a href="https://github.com/nitinkumawat28/Zepto_night_owl">https://github.com/nitinkumawat28/Zepto_night_owl</a><br>
+    Report PDF: <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf</a><br>
+    Interactive Dashboard (HTML in repo): <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html</a><br>
+    Streamlit Dashboard Entrypoint: <code>app.py</code> (in repo root)
+  </div>
 </div>
 
-<div class="section first"><div class="section-banner">1. CFO Memo (1 Page) — M6</div><h2>CFO Memo — Zippto Night Owl (1 Page)</h2>
-<p><strong>To:</strong> Chief Financial Officer, Zippto</p>
-<p><strong>From:</strong> Senior Data Analyst</p>
-<p><strong>Date:</strong> 25 December 2026</p>
-<p><strong>Subject:</strong> Decision on Night Delivery &amp; Free-Delivery Waiver (Weeks 9–16 Review)</p>
+<div class="section cfo-page"><div class="section-banner">1. CFO Memo (1 Page) — M6</div><h2>CFO Memo — Zippto Night Owl</h2>
+<p><strong>To:</strong> Chief Financial Officer, Zippto · <strong>From:</strong> Senior Data Analyst · <strong>Date:</strong> 25 Dec 2026</p>
+<p><strong>Subject:</strong> Night Delivery &amp; Free-Delivery Waiver Decision (Weeks 9–16 Review)</p>
 <h3>Decision</h3>
 <ul>
-<li><strong>End the night free-delivery waiver immediately.</strong> It generated zero sustained lift by Week 16 while destroying <strong>−₹12.48 per assigned user</strong> in variable contribution margin.</li>
-<li><strong>Keep night delivery running in Bengaluru and Mumbai, and consolidate night-enabled stores in Gurugram and Hyderabad from 4 to 2 per city</strong> before any broader expansion.</li>
+<li><strong>End the blanket ₹0 night delivery fee.</strong> It eroded <strong>−₹12.48 per assigned user</strong> in variable margin while showing strong novelty decay across Weeks 9–16.</li>
+<li><strong>Keep Bengaluru &amp; Mumbai at 4 night stores each; consolidate Gurugram &amp; Hyderabad (4 → 2) only together with restoring the ₹25 fee</strong> (halving stores alone still leaves both slightly negative even at 100% order retention).</li>
 </ul>
 <h3>Three Pieces of Evidence</h3>
 <ul>
-<li><strong>Free delivery is a margin-destroying novelty effect — not a growth lever.</strong></li>
+<li><strong>Free delivery shows strong novelty decay and destroys margin.</strong></li>
 </ul>
-<p>In a clean 50/50 randomised test (<code>42,000</code> users; SRM <code>p = 0.3389</code>, balanced city &amp; pre-launch spend), waiving the ₹25 fee showed <strong>no conversion lift</strong> (<code>21.53%</code> vs <code>21.18%</code>, <code>p = 0.377</code>) and <strong>no AOV lift</strong> (<code>₹475.54</code> vs <code>₹474.54</code>, <code>p = 0.707</code>). The headline <strong>+14.85%</strong> frequency lift (<code>p &lt; 0.0001</code>) collapsed from <strong>+36.57% in Week 9</strong> to <strong>+7.47% in Week 15 (<code>p = 0.062</code>)</strong> and <strong>−0.03% in Week 16 (<code>p = 0.994</code>)</strong>. Meanwhile, variable contribution margin fell <strong>−₹24.73 per night order</strong> (<code>₹37.26</code> vs <code>₹61.99</code>, <code>−39.9%</code>) and <strong>−₹12.48 per assigned user</strong> (<code>−31.0%</code>, <code>p &lt; 0.0001</code>).</p>
+<p>Clean 50/50 test (<code>42,000</code> users; SRM <code>p = 0.3389</code>; city &amp; pre-launch spend balanced). No conversion lift (<code>21.53%</code> vs <code>21.18%</code>, <code>p = 0.377</code>) or AOV lift (<code>₹475.54</code> vs <code>₹474.54</code>, <code>p = 0.707</code>). Frequency lift fell from <strong>+36.57% (W9)</strong> and <strong>+27.19% (W10)</strong> to a <strong>+10–14% plateau (W11–W14)</strong>, turning statistically insignificant in <strong>W15 (+7.47%, <code>p = 0.062</code>)</strong> and flat in <strong>W16 (−0.03%, <code>p = 0.994</code>)</strong>. Variable CM fell <strong>−₹24.73/night order (<code>−39.9%</code>)</strong> and <strong>−₹12.48/assigned user (<code>−31.0%</code>, <code>p &lt; 0.0001</code>)</strong>. <em>Note: W16 is a single flat week; continue monitoring after fee restoration.</em></p>
 <ul>
-<li><strong>Night orders are variable-margin positive; the ₹631.5K loss is a fixed-cost density problem.</strong></li>
+<li><strong>Night orders are variable-margin positive; losses are driven by fixed-store density.</strong></li>
 </ul>
-<p>Across <code>29,343</code> delivered night orders since launch (<code>16.89%</code> of total volume), average net revenue (<code>₹113.71</code>) covers rider (<code>₹58.00</code>) and packaging (<code>₹7.00</code>) costs with <strong>+₹48.71/order</strong> left over. Total night CM turns negative (<strong>−₹21.52/order</strong>, or <strong>−₹24.36</strong> after refunds) solely because <strong>₹2,060,800</strong> in fixed store overhead (<code>16 stores × 56 nights × ₹2,300</code>, i.e., <code>₹70.23/order</code>) sits across insufficient volume.</p>
+<p>Across <code>29,343</code> delivered night orders (<code>16.89%</code> of volume), net revenue (<code>₹113.71</code>) covers rider (<code>₹58.00</code>) and packaging (<code>₹7.00</code>), leaving <strong>+₹48.71/order</strong>. Total night CM turns negative (<strong>−₹21.52/order</strong>; <strong>−₹24.36</strong> after refunds) only due to <strong>₹2,060,800</strong> in fixed store cost (<code>16 × 56 × ₹2,300 = ₹70.23/order</code>). <strong>Bengaluru</strong> (<strong>−₹1.77/order</strong>) and <strong>Mumbai</strong> (<strong>−₹9.41/order</strong>) are near break-even. <strong>Gurugram</strong> (<strong>−₹50.65/order</strong>) and <strong>Hyderabad</strong> (<strong>−₹52.14/order</strong>) account for <strong>84%</strong> of the loss (<code>−₹529.3K</code> of <code>−₹631.5K</code>).</p>
 <ul>
-<li><strong>Bengaluru</strong> (<code>10,070</code> orders, <strong>−₹1.77/order</strong>) and <strong>Mumbai</strong> (<code>8,973</code>, <strong>−₹9.41/order</strong>) are near break-even (<code>45.0</code> and <code>40.1</code> vs <code>46.6–47.9</code> orders/store-night needed).</li>
-<li><strong>Gurugram</strong> (<code>5,239</code>, <strong>−₹50.65/order</strong>) and <strong>Hyderabad</strong> (<code>5,061</code>, <strong>−₹52.14/order</strong>) carry <strong>84%</strong> of the total night loss (<code>−₹529.3K</code> of <code>−₹631.5K</code>).</li>
+<li><strong>Consolidation reality (4 → 2 stores, fixed cost ₹257,600/city):</strong> At the current blended fee, <strong>even 100% order retention</strong> leaves Gurugram (<strong>−₹7,780</strong>) and Hyderabad (<strong>−₹6,296</strong>) negative. <strong>Pairing 4 → 2 consolidation with restoring the ₹25 fee</strong> flips both positive at 100% retention (<strong>+₹63.6K</strong> / <strong>+₹60.1K</strong>) and 90% retention (<strong>+₹31.5K</strong> / <strong>+₹28.3K</strong>), and near break-even at 80% (<strong>−₹0.7K</strong> / <strong>−₹3.5K</strong>).</li>
+<li><strong>Core demand and SLA performance justify a focused night model.</strong></li>
 </ul>
-<ul>
-<li><strong>Core night demand and reliability are strong enough to justify a focused model.</strong></li>
-</ul>
-<p>Night repeat rate is <strong>85.72%</strong> (<code>7,687 / 8,968</code> customers averaging <code>3.27</code> night orders in 8 weeks), and night on-time delivery is <strong>80.31%</strong> (vs <strong>66.58%</strong> during the day, albeit on a 15-min vs 10-min promise). Restoring the ₹25 delivery fee immediately adds ~<code>₹13.42/order</code> to blended night net revenue (<code>₹11.58 → ₹25.00</code>), cutting the Bengaluru and Mumbai gap to <strong>zero</strong> and putting total night CM solidly <strong>above break-even</strong> once Gurugram/Hyderabad store-nights are halved.</p>
+<p>Night repeat rate is <strong>85.72%</strong> (<code>7,687 / 8,968</code> customers; avg <code>3.27</code> orders in 8 weeks) and on-time delivery is <strong>80.31%</strong> (vs <code>66.58%</code> day on a 10-min promise vs 15-min night). Restoring ₹25 adds ~<code>₹13.42/order</code> to blended night net revenue (<code>₹11.58 → ₹25.00</code>), moving Bengaluru &amp; Mumbai above break-even with zero store cuts if order retention holds.</p>
 <h3>Key Risks &amp; Mitigations</h3>
 <table><thead><tr><th>Risk</th><th>Why It Matters</th><th>Mitigation</th></tr></thead><tbody>
-<tr><td><strong>Churn from removing free delivery</strong></td><td>Heavy repeat users (<code>3.47</code> orders/converter in FD) may dip briefly when the ₹25 fee returns.</td><td>Monitor Week 17–20 retention vs <code>control</code>; test a <strong>minimum-order waiver</strong> (e.g., free delivery ≥ ₹600) instead of a blanket ₹0 fee.</td></tr>
-<tr><td><strong>SLA degradation from store consolidation</strong></td><td>Halving night stores in Gurugram/Hyderabad increases rider trip distance and could hurt the <code>80.31%</code> on-time rate.</td><td>Keep the 2 highest-density stores per city active and monitor <code>delivered_minutes</code> and refund rate (already higher at night: <code>2.72%</code> vs <code>1.81%</code> day).</td></tr>
-<tr><td><strong>Refund drag not in base revenue formula</strong></td><td><code>cost_sheet.json</code> excludes refunds from net revenue; including refunds lowers night CM by another <code>−₹2.84/order</code> (<code>−₹24.36</code>).</td><td>Track net margin <em>after</em> refunds and audit the root cause of the <strong>50% higher night refund rate</strong>.</td></tr>
+<tr><td><strong>Order loss from fee return / consolidation</strong></td><td>Falling below ~80–81% retention in Gurugram/Hyderabad erases the 2-store break-even even at ₹25 fee.</td><td>Track W17–W20 orders/user vs <code>control</code>; test a ₹600+ free-delivery threshold rather than blanket ₹0.</td></tr>
+<tr><td><strong>SLA drop from fewer stores</strong></td><td>Longer rider trips could hurt the <code>80.31%</code> on-time rate.</td><td>Retain the 2 highest-density stores per city; monitor <code>delivered_minutes</code> weekly.</td></tr>
+<tr><td><strong>Higher night refund drag</strong></td><td>Refunds are excluded from <code>cost_sheet.json</code> net revenue; night refund rate is <strong>2.72%</strong> vs <strong>1.81%</strong> day (<code>−₹2.84/order</code>).</td><td>Report CM after refunds alongside base CM and audit night refund causes.</td></tr>
 </tbody></table></div>
 <div class="section"><div class="section-banner">2. Data Quality Report — M1</div><h2>Data Quality Report — Zippto Night Owl</h2>
 <p>All cleaning runs in sql/01_cleaning.sql via run_all.py. <strong>No raw CSV or JSON files were modified.</strong></p>
@@ -175,7 +194,18 @@
 <tr><td><strong>Gurugram</strong></td><td>5,239</td><td>+₹47.68</td><td>₹249,820</td><td>₹515,200</td><td>−₹265,380</td><td>23.4</td><td><strong>48.2</strong></td></tr>
 <tr><td><strong>Hyderabad</strong></td><td>5,061</td><td>+₹49.65</td><td>₹251,304</td><td>₹515,200</td><td>−₹263,896</td><td>22.6</td><td><strong>46.3</strong></td></tr>
 </tbody></table>
-<p><strong>Key takeaway:</strong> All 4 cities earn <strong>+₹47.68 to +₹49.65</strong> in variable contribution margin per night order. <strong>Bengaluru is ~3.6% from break-even</strong>, whereas <strong>Gurugram and Hyderabad run at ~half the required density</strong> (<code>23</code> vs <code>46–48</code> orders/store-night) — cutting night-enabled stores from 4 to 2 per city in those two markets would immediately flip them profitable.</p></div>
+<p><strong>Key takeaway:</strong> All 4 cities earn <strong>+₹47.68 to +₹49.65</strong> in variable contribution margin per night order. <strong>Bengaluru is ~3.6% from break-even</strong>, whereas <strong>Gurugram and Hyderabad run at ~half the required density</strong> (<code>23</code> vs <code>46–48</code> orders/store-night). *<em>Halving stores alone (4 → 2) does </em>not<em> make them profitable</em>* at the current blended fee — even at 100% order retention, both remain slightly negative (<code>−₹7,780</code> and <code>−₹6,296</code>). Profitability requires pairing consolidation with restoring the ₹25 delivery fee (holding ≥81% order retention).</p>
+<h3>4. Consolidation Sensitivity: Halving Night Stores (4 → 2) in Gurugram &amp; Hyderabad</h3>
+<p>Fixed night store cost drops from <code>4 × 56 × ₹2,300 = ₹515,200</code> to <code>2 × 56 × ₹2,300 = ₹257,600</code>.</p>
+<table><thead><tr><th>City</th><th>Order-Retention Assumption</th><th>Retained Orders</th><th>CM @ Current Blended Fee</th><th>CM/Order (Current Fee)</th><th>CM if ₹25 Fee Restored*</th><th>CM/Order (₹25 Restored)*</th></tr></thead><tbody>
+<tr><td><strong>Gurugram</strong></td><td><strong>100%</strong> (best case)</td><td>5,239</td><td><strong>−₹7,780</strong></td><td>−₹1.49</td><td><strong>+₹63,570</strong></td><td>+₹12.13</td></tr>
+<tr><td><strong>Gurugram</strong></td><td>90%</td><td>4,715</td><td>−₹32,762</td><td>−₹6.95</td><td><strong>+₹31,453</strong></td><td>+₹6.67</td></tr>
+<tr><td><strong>Gurugram</strong></td><td>80%</td><td>4,191</td><td>−₹57,744</td><td>−₹13.78</td><td>−₹664</td><td>−₹0.16</td></tr>
+<tr><td><strong>Hyderabad</strong></td><td><strong>100%</strong> (best case)</td><td>5,061</td><td><strong>−₹6,296</strong></td><td>−₹1.24</td><td><strong>+₹60,079</strong></td><td>+₹11.87</td></tr>
+<tr><td><strong>Hyderabad</strong></td><td>90%</td><td>4,555</td><td>−₹31,427</td><td>−₹6.90</td><td><strong>+₹28,311</strong></td><td>+₹6.22</td></tr>
+<tr><td><strong>Hyderabad</strong></td><td>80%</td><td>4,049</td><td>−₹56,557</td><td>−₹13.97</td><td>−₹3,457</td><td>−₹0.85</td></tr>
+</tbody></table>
+<p><em>\</em>Assumes ₹25 fee is collected on previously waived night orders with the stated share of orders retained.*</p></div>
 <div class="section"><div class="section-banner">4. Answers to the 12 Business Questions — M3</div><h2>Zippto Night Owl — Answers to the 12 Business Questions</h2>
 <p>All answers are generated reproducibly by run_all.py using DuckDB (<code>sql/01_cleaning.sql</code> + <code>sql/q01.sql</code>–<code>sql/q12.sql</code>) and independently cross-checked in <code>pandas</code> (<strong>27/27 checks passed, 0 mismatches</strong>).</p>
 <h3>Shared Definitions</h3>
@@ -251,7 +281,7 @@
 <tr><td><strong>W15</strong></td><td>0.08797</td><td>0.08186</td><td>+0.00611</td><td>+7.47%</td><td>0.0620 (NS)</td></tr>
 <tr><td><strong>W16</strong></td><td>0.08423</td><td>0.08425</td><td>−0.00002</td><td><strong>−0.03%</strong></td><td><strong>0.9940 (NS)</strong></td></tr>
 </tbody></table>
-<p><strong>Conclusion:</strong> The <strong>+14.85%</strong> headline lift is driven by a sharp <strong>novelty effect</strong> that peaked at <strong>+36.57%</strong> in Week 9 and <strong>completely vanished by Week 16 (−0.03%, <code>p = 0.9940</code>)</strong>. Waiving the ₹25 delivery fee creates <strong>no lasting volume gain</strong>, <strong>no conversion lift</strong>, and <strong>no basket-size lift</strong>, while cutting variable contribution margin by <strong>₹12.48 per assigned user (−30.96%)</strong>.</p></div>
+<p><strong>Conclusion:</strong> Weeks 9–16 show <strong>strong evidence of novelty decay</strong>: the free-delivery lift fell sharply after launch weeks (W9 <strong>+36.57%</strong>, W10 <strong>+27.19%</strong>), plateaued around <strong>+10%–14%</strong> in W11–W14, and became statistically indistinguishable from zero in <strong>W15 (+7.47%, <code>p = 0.0620</code>)</strong> and <strong>W16 (−0.03%, <code>p = 0.9940</code>)</strong>. Because W16 is a single flat week, monitor additional weeks before assuming the true long-run lift is strictly zero. Even at the W11–W14 plateau, however, waiving the ₹25 delivery fee shows <strong>no conversion lift</strong> and <strong>no basket-size lift</strong>, while cutting variable contribution margin by <strong>₹12.48 per assigned user (−30.96%)</strong> over the full 8-week test.</p></div>
 <div class="section"><div class="section-banner">6. AI Judgment &amp; Verification Log — M7</div><h2>AI Work Log — Zippto Night Owl</h2>
 <h3>What was done</h3>
 <ul>

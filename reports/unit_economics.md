@@ -53,4 +53,21 @@ Every city has identical fixed night store overhead (`4 stores × 56 nights × �
 | **Gurugram** | 5,239 | +₹47.68 | ₹249,820 | ₹515,200 | −₹265,380 | 23.4 | **48.2** |
 | **Hyderabad** | 5,061 | +₹49.65 | ₹251,304 | ₹515,200 | −₹263,896 | 22.6 | **46.3** |
 
-**Key takeaway:** All 4 cities earn **+₹47.68 to +₹49.65** in variable contribution margin per night order. **Bengaluru is ~3.6% from break-even**, whereas **Gurugram and Hyderabad run at ~half the required density** (`23` vs `46–48` orders/store-night) — cutting night-enabled stores from 4 to 2 per city in those two markets would immediately flip them profitable.
+**Key takeaway:** All 4 cities earn **+₹47.68 to +₹49.65** in variable contribution margin per night order. **Bengaluru is ~3.6% from break-even**, whereas **Gurugram and Hyderabad run at ~half the required density** (`23` vs `46–48` orders/store-night). **Halving stores alone (4 → 2) does *not* make them profitable** at the current blended fee — even at 100% order retention, both remain slightly negative (`−₹7,780` and `−₹6,296`). Profitability requires pairing consolidation with restoring the ₹25 delivery fee (holding ≥81% order retention).
+
+---
+
+## 4. Consolidation Sensitivity: Halving Night Stores (4 → 2) in Gurugram & Hyderabad
+
+Fixed night store cost drops from `4 × 56 × ₹2,300 = ₹515,200` to `2 × 56 × ₹2,300 = ₹257,600`.
+
+| City | Order-Retention Assumption | Retained Orders | CM @ Current Blended Fee | CM/Order (Current Fee) | CM if ₹25 Fee Restored* | CM/Order (₹25 Restored)* |
+|---|---:|---:|---:|---:|---:|---:|
+| **Gurugram** | **100%** (best case) | 5,239 | **−₹7,780** | −₹1.49 | **+₹63,570** | +₹12.13 |
+| **Gurugram** | 90% | 4,715 | −₹32,762 | −₹6.95 | **+₹31,453** | +₹6.67 |
+| **Gurugram** | 80% | 4,191 | −₹57,744 | −₹13.78 | −₹664 | −₹0.16 |
+| **Hyderabad** | **100%** (best case) | 5,061 | **−₹6,296** | −₹1.24 | **+₹60,079** | +₹11.87 |
+| **Hyderabad** | 90% | 4,555 | −₹31,427 | −₹6.90 | **+₹28,311** | +₹6.22 |
+| **Hyderabad** | 80% | 4,049 | −₹56,557 | −₹13.97 | −₹3,457 | −₹0.85 |
+
+*\*Assumes ₹25 fee is collected on previously waived night orders with the stated share of orders retained.*

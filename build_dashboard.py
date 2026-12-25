@@ -6,6 +6,7 @@ at dashboard/index.html. Works offline with zero external CDN dependencies.
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -14,17 +15,47 @@ DASH_DIR = ROOT / "dashboard"
 REPORTS_DIR = ROOT / "reports"
 
 
+def build_night_repeat_lookup(path: Path) -> dict:
+    """Compute exact distinct-customer night repeat rates (W9-W16) by all, city, store, group."""
+    rows = []
+    with open(path, "r", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            wk = int(r["week_num"])
+            if wk >= 9:
+                rows.append((r["city"], r["store_id"], r["experiment_group"], r["customer_id"], int(r["night_orders"])))
+
+    def rate(subset):
+        totals = {}
+        for _, _, _, cid, cnt in subset:
+            totals[cid] = totals.get(cid, 0) + cnt
+        n_cust = len(totals)
+        n_rep = sum(1 for v in totals.values() if v >= 2)
+        return {"cust": n_cust, "rep": n_rep, "pct": round(100.0 * n_rep / n_cust, 2) if n_cust else 0.0}
+
+    out = {"ALL": rate(rows), "by_city": {}, "by_store": {}, "by_group": {}}
+    for c in sorted({r[0] for r in rows}):
+        out["by_city"][c] = rate([r for r in rows if r[0] == c])
+    for s in sorted({r[1] for r in rows}):
+        out["by_store"][s] = rate([r for r in rows if r[1] == s])
+    for g in sorted({r[2] for r in rows}):
+        out["by_group"][g] = rate([r for r in rows if r[2] == g])
+    return out
+
+
 def main() -> None:
     dash_data = json.loads((DASH_DIR / "data.json").read_text(encoding="utf-8"))
     m2_m4 = json.loads((REPORTS_DIR / "m2_m4_results.json").read_text(encoding="utf-8"))
     results = json.loads((REPORTS_DIR / "results.json").read_text(encoding="utf-8"))
+    night_rep_lookup = build_night_repeat_lookup(DASH_DIR / "night_repeat.csv")
 
     payload = {
         **dash_data,
+        "night_repeat_lookup": night_rep_lookup,
         "m2": {
             "by_hour_band": m2_m4["m2_by_hour_band"],
             "by_hour_band_city": m2_m4["m2_by_hour_band_city"],
             "night_var_vs_fixed": m2_m4["m2_night_var_vs_fixed"],
+            "consolidation": m2_m4["m2_consolidation_scenarios"],
         },
         "m4": {
             "srm": m2_m4["m4_srm"],
@@ -300,6 +331,10 @@ def main() -> None:
           <select id="fCity"></select>
         </div>
         <div class="filter-group">
+          <label for="fStore">Store (City → Store)</label>
+          <select id="fStore"></select>
+        </div>
+        <div class="filter-group">
           <label for="fBand">Hour Band</label>
           <select id="fBand"></select>
         </div>
@@ -356,6 +391,7 @@ def main() -> None:
           <div class="pills">
             <span>Group by:</span>
             <button class="pill active" data-dim="city">City</button>
+            <button class="pill" data-dim="store_id">Store</button>
             <button class="pill" data-dim="hour_band">Hour Band</button>
             <button class="pill" data-dim="week_num">Week</button>
             <button class="pill" data-dim="experiment_group">Experiment Group</button>
@@ -435,7 +471,7 @@ def main() -> None:
     <!-- EXPERIMENT & NOVELTY PAGE -->
     <section class="page" id="page-experiment">
       <div class="insight-banner">
-        <strong>Experiment verdict: STOP free delivery.</strong> Randomisation passed cleanly (SRM p = 0.3389). The headline <strong>+14.85%</strong> lift decayed from <strong>+36.57% (W9)</strong> to <strong>−0.03% (W16, p = 0.994)</strong>, while cutting variable margin by <strong>−₹12.48 per assigned user (−30.96%)</strong>.
+        <strong>Experiment verdict: Pause / stop blanket free delivery and monitor.</strong> Randomisation passed cleanly (SRM p = 0.3389). Lift fell from <strong>+36.57% (W9)</strong> and <strong>+27.19% (W10)</strong> to <strong>+10–14% (W11–W14)</strong>, softening to <strong>+7.47% (W15, p = 0.062)</strong> and <strong>−0.03% (W16, p = 0.994)</strong> — strong evidence of novelty decay — while cutting variable margin by <strong>−₹12.48 per assigned user (−30.96%)</strong>.
       </div>
       <div class="kpis" id="expKpis"></div>
       <div class="grid-2">
@@ -525,6 +561,16 @@ def main() -> None:
         options.map(o => `<option value="${o.value}">${o.label}</option>`).join("");
     }
     fillSelect("fCity", DATA.cities.map(c => ({ value: c, label: c })), "All Cities");
+    function refreshStoreOptions() {
+      const city = document.getElementById("fCity").value;
+      const cur = document.getElementById("fStore").value || "ALL";
+      const stores = city === "ALL"
+        ? DATA.stores
+        : Array.from(new Set(DATA.cube.filter(r => r.city === city).map(r => r.store_id))).sort();
+      fillSelect("fStore", stores.map(s => ({ value: s, label: s })), "All Stores");
+      document.getElementById("fStore").value = stores.includes(cur) ? cur : "ALL";
+    }
+    refreshStoreOptions();
     fillSelect("fBand", DATA.hour_bands.map(b => ({ value: b, label: b })), "All Hour Bands");
     fillSelect("fWeek", [
       { value: "POST", label: "Since Launch (W9–W16)" },
@@ -540,6 +586,7 @@ def main() -> None:
     function getFilters() {
       return {
         city: document.getElementById("fCity").value,
+        store: document.getElementById("fStore").value,
         band: document.getElementById("fBand").value,
         week: document.getElementById("fWeek").value,
         group: document.getElementById("fGroup").value,
@@ -554,35 +601,57 @@ def main() -> None:
       return String(w) === fWeek;
     }
 
-    function filterCube(f) {
+    function filterCube(f, ignoreGroup = false) {
       return DATA.cube.filter(r =>
         (f.city === "ALL" || r.city === f.city) &&
+        (f.store === "ALL" || r.store_id === f.store) &&
         (f.band === "ALL" || r.hour_band === f.band) &&
         weekMatches(r.week_num, f.week) &&
-        (f.group === "ALL" || r.experiment_group === f.group)
+        (ignoreGroup || f.group === "ALL" || r.experiment_group === f.group)
       );
     }
 
-    function storeCostFor(f, overrideCity = null, overrideBand = null, overrideWeek = null) {
+    function storeCostFor(f, overrideCity = null, overrideBand = null, overrideWeek = null, overrideStore = null, overrideGroup = null) {
       const band = overrideBand !== null ? overrideBand : f.band;
       if (band !== "ALL" && band !== "00-03 Night") return 0;
       const city = overrideCity !== null ? overrideCity : f.city;
+      const store = overrideStore !== null ? overrideStore : f.store;
       const wk = overrideWeek !== null ? String(overrideWeek) : f.week;
-      if (f.group !== "ALL") return 0; // shared across groups
-      return DATA.store_cost
-        .filter(r => (city === "ALL" || r.city === city) && weekMatches(r.week_num, wk))
-        .reduce((s, r) => s + r.store_cost, 0);
+      const grp = overrideGroup !== null ? overrideGroup : f.group;
+
+      const scRows = DATA.store_cost.filter(r =>
+        (city === "ALL" || r.city === city) &&
+        (store === "ALL" || r.store_id === store) &&
+        weekMatches(r.week_num, wk)
+      );
+      if (grp === "ALL") {
+        return scRows.reduce((s, r) => s + r.store_cost, 0);
+      }
+      // Allocate night store cost proportionally by night-order share within each (store_id, week_num)
+      const totMap = new Map();
+      const selMap = new Map();
+      DATA.cube.forEach(r => {
+        if (r.hour_band !== "00-03 Night") return;
+        if (city !== "ALL" && r.city !== city) return;
+        if (store !== "ALL" && r.store_id !== store) return;
+        if (!weekMatches(r.week_num, wk)) return;
+        const k = r.store_id + "|" + r.week_num;
+        totMap.set(k, (totMap.get(k) || 0) + r.orders);
+        if (r.experiment_group === grp) selMap.set(k, (selMap.get(k) || 0) + r.orders);
+      });
+      return scRows.reduce((s, r) => {
+        const k = r.store_id + "|" + r.week_num;
+        const tot = totMap.get(k) || 0;
+        return s + (tot > 0 ? r.store_cost * ((selMap.get(k) || 0) / tot) : 0);
+      }, 0);
     }
 
     function repeatRateFor(f) {
-      const rows = DATA.repeat.filter(r =>
-        (f.city === "ALL" || r.city === f.city) &&
-        (f.band === "ALL" || r.hour_band === f.band) &&
-        (f.group === "ALL" || r.experiment_group === f.group)
-      );
-      const cust = rows.reduce((s, r) => s + r.customers, 0);
-      const rep = rows.reduce((s, r) => s + r.repeat_customers, 0);
-      return cust > 0 ? (100 * rep / cust) : 0;
+      const lu = DATA.night_repeat_lookup;
+      if (f.store !== "ALL" && lu.by_store[f.store]) return lu.by_store[f.store];
+      if (f.city !== "ALL" && lu.by_city[f.city]) return lu.by_city[f.city];
+      if (f.group !== "ALL" && lu.by_group[f.group]) return lu.by_group[f.group];
+      return lu.ALL;
     }
 
     function summarize(rows, storeCost, afterRef = false) {
@@ -620,13 +689,15 @@ def main() -> None:
       document.getElementById("insightBanner").innerHTML =
         `<strong>Live View (${scope}):</strong> <strong>${fmtInt(sum.orders)}</strong> delivered orders generating <strong>${fmtINR0(sum.netGmv)}</strong> net GMV, <strong>${fmtINR(sum.cmPerOrd)}/order</strong> contribution margin (${f.afterRef ? "after refund deduction" : "per cost_sheet.json"}), and <strong>${fmtPct(sum.onTimePct)}</strong> on-time delivery.`;
 
-      const storeNote = f.group !== "ALL" ? "Excl. shared fixed store cost" : (sc > 0 ? `Incl. ${fmtINR0(sc)} store cost` : "No night store cost in filter");
+      const storeNote = f.group !== "ALL" && sc > 0
+        ? `Alloc. by night-order share (${fmtINR0(sc)})`
+        : (sc > 0 ? `Incl. ${fmtINR0(sc)} store cost` : "No night store cost in filter");
       const kpis = [
         { label: "Delivered Orders", value: fmtInt(sum.orders), note: `${fmtINR0(sum.netGmv)} net GMV` },
         { label: "Gross GMV", value: fmtINR0(sum.gmv), note: `Refund rate ${fmtPct(sum.refundPct)}` },
         { label: "AOV (GMV / Order)", value: fmtINR(sum.aov), note: `Net rev ${fmtINR(sum.netRevPerOrd)}/ord` },
         { label: "Margin / Order (CM)", value: fmtINR(sum.cmPerOrd), cls: sum.cmPerOrd >= 0 ? "pos" : "neg", note: storeNote },
-        { label: "Repeat Rate (post-launch)", value: fmtPct(rep), note: "Customers with ≥2 orders" },
+        { label: "Night repeat rate", value: fmtPct(rep.pct), note: `${fmtInt(rep.rep)} / ${fmtInt(rep.cust)} night cust (W9–W16)` },
         { label: "On-Time %", value: fmtPct(sum.onTimePct), note: "Delivered ≤ promised mins" },
       ];
       document.getElementById("kpiRow").innerHTML = kpis.map(k =>
@@ -652,7 +723,7 @@ def main() -> None:
       renderCityCMChart(cityStats);
 
       // Drill table
-      const labelMap = { city: "City", hour_band: "Hour Band", week_num: "Week", experiment_group: "Experiment Group" };
+      const labelMap = { city: "City", store_id: "Store", hour_band: "Hour Band", week_num: "Week", experiment_group: "Experiment Group" };
       document.getElementById("dimHeader").textContent = labelMap[drillDim];
       const groups = new Map();
       rows.forEach(r => {
@@ -665,9 +736,11 @@ def main() -> None:
       );
       lastTableRows = keys.map(k => {
         let scK = 0;
-        if (drillDim === "city") scK = storeCostFor(f, k, null, null);
-        else if (drillDim === "hour_band") scK = storeCostFor(f, null, k, null);
-        else if (drillDim === "week_num") scK = storeCostFor(f, null, null, k);
+        if (drillDim === "city") scK = storeCostFor(f, k, null, null, null, null);
+        else if (drillDim === "store_id") scK = storeCostFor(f, null, null, null, k, null);
+        else if (drillDim === "hour_band") scK = storeCostFor(f, null, k, null, null, null);
+        else if (drillDim === "week_num") scK = storeCostFor(f, null, null, k, null, null);
+        else if (drillDim === "experiment_group") scK = storeCostFor(f, null, null, null, null, k);
         const s = summarize(groups.get(k), scK, f.afterRef);
         return { key: String(k), disp: drillDim === "week_num" ? `Week ${k}` : k, ...s };
       });
@@ -689,7 +762,10 @@ def main() -> None:
       tbody.querySelectorAll("tr.drill").forEach(tr => {
         tr.addEventListener("click", () => {
           const val = tr.dataset.val;
-          if (drillDim === "city") document.getElementById("fCity").value = val;
+          if (drillDim === "city") {
+            document.getElementById("fCity").value = val;
+            refreshStoreOptions();
+          } else if (drillDim === "store_id") document.getElementById("fStore").value = val;
           else if (drillDim === "hour_band") document.getElementById("fBand").value = val;
           else if (drillDim === "week_num") document.getElementById("fWeek").value = val;
           else if (drillDim === "experiment_group") document.getElementById("fGroup").value = val;
@@ -957,11 +1033,17 @@ def main() -> None:
     }
 
     // Event bindings
-    ["fCity", "fBand", "fWeek", "fGroup", "fAfterRef", "trendMetric"].forEach(id =>
+    document.getElementById("fCity").addEventListener("change", () => {
+      refreshStoreOptions();
+      renderOverview();
+    });
+    ["fStore", "fBand", "fWeek", "fGroup", "fAfterRef", "trendMetric"].forEach(id =>
       document.getElementById(id).addEventListener("change", renderOverview)
     );
     document.getElementById("btnReset").addEventListener("click", () => {
       document.getElementById("fCity").value = "ALL";
+      refreshStoreOptions();
+      document.getElementById("fStore").value = "ALL";
       document.getElementById("fBand").value = "ALL";
       document.getElementById("fWeek").value = "POST";
       document.getElementById("fGroup").value = "ALL";

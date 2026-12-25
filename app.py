@@ -1,7 +1,7 @@
 """
 app.py - Zippto Night Owl Live Streamlit Dashboard (M5)
 Deploys directly on Streamlit Community Cloud with ZERO raw CSV files needed.
-Reads pre-aggregated JSON artifacts committed in dashboard/ and reports/.
+Reads pre-aggregated JSON/CSV artifacts committed in dashboard/ and reports/.
 """
 
 from __future__ import annotations
@@ -22,33 +22,41 @@ st.set_page_config(
 
 
 @st.cache_data
-def load_data() -> tuple[dict, dict, dict]:
+def load_data() -> tuple[dict, dict, dict, pd.DataFrame]:
     dash = json.loads((ROOT / "dashboard" / "data.json").read_text(encoding="utf-8"))
     m2m4 = json.loads((ROOT / "reports" / "m2_m4_results.json").read_text(encoding="utf-8"))
     res = json.loads((ROOT / "reports" / "results.json").read_text(encoding="utf-8"))
-    return dash, m2m4, res
+    night_rep = pd.read_csv(ROOT / "dashboard" / "night_repeat.csv")
+    return dash, m2m4, res, night_rep
 
 
-dash, m2m4, res = load_data()
+dash, m2m4, res, night_rep_df = load_data()
 cube = pd.DataFrame(dash["cube"])
-repeat_df = pd.DataFrame(dash["repeat"])
 store_cost_df = pd.DataFrame(dash["store_cost"])
 
 st.title("Zippto Night Owl — Executive Analytics Dashboard")
 st.caption("Cleaned DuckDB data · Weeks 1–16 (Aug 3 – Nov 22, 2026 IST) · Night delivery launched Week 9")
 
 # ---------------------------------------------------------------------------
-# Sidebar filters
+# Sidebar filters (City -> Store drill-down)
 # ---------------------------------------------------------------------------
 st.sidebar.header("Filters")
 cities = ["All Cities"] + sorted(dash["cities"])
+sel_city = st.sidebar.selectbox("City", cities)
+
+available_stores = sorted(
+    cube.loc[cube["city"] == sel_city, "store_id"].unique().tolist()
+    if sel_city != "All Cities"
+    else dash["stores"]
+)
+sel_store = st.sidebar.selectbox("Store (City → Store Drill-Down)", ["All Stores"] + available_stores)
+
 bands = ["All Hour Bands"] + dash["hour_bands"]
 period_opts = ["Since Launch (W9–W16)", "Pre-Launch (W1–W8)", "All Weeks (W1–W16)"] + [
     f"Week {w}" for w in dash["weeks"]
 ]
 groups = ["All Groups", "free_delivery", "control"]
 
-sel_city = st.sidebar.selectbox("City", cities)
 sel_band = st.sidebar.selectbox("Hour Band", bands)
 sel_period = st.sidebar.selectbox("Week / Period", period_opts, index=0)
 sel_group = st.sidebar.selectbox("Experiment Group", groups)
@@ -66,31 +74,153 @@ def filter_week(df: pd.DataFrame, col: str = "week_num") -> pd.DataFrame:
     return df[df[col] == wk]
 
 
-f_cube = filter_week(cube.copy())
+def allocate_store_cost(
+    cube_scope_all_groups: pd.DataFrame,
+    cube_filtered: pd.DataFrame,
+    sc_base: pd.DataFrame,
+) -> float:
+    """
+    Allocate fixed night store cost (₹2,300/store-night) by night-order share
+    at the (city, store_id, week_num) grain so experiment-group slices never
+    silently drop fixed store overhead.
+    """
+    if sel_band not in ("All Hour Bands", "00-03 Night"):
+        return 0.0
+    sc_f = filter_week(sc_base.copy())
+    if sel_city != "All Cities":
+        sc_f = sc_f[sc_f["city"] == sel_city]
+    if sel_store != "All Stores":
+        sc_f = sc_f[sc_f["store_id"] == sel_store]
+    if sc_f.empty:
+        return 0.0
+
+    if sel_group == "All Groups":
+        return float(sc_f["store_cost"].sum())
+
+    # Proportional allocation by night-order share within each (store_id, week_num)
+    tot_night = (
+        cube_scope_all_groups[cube_scope_all_groups["hour_band"] == "00-03 Night"]
+        .groupby(["store_id", "week_num"], as_index=False)["orders"]
+        .sum()
+        .rename(columns={"orders": "tot_orders"})
+    )
+    sel_night = (
+        cube_filtered[cube_filtered["hour_band"] == "00-03 Night"]
+        .groupby(["store_id", "week_num"], as_index=False)["orders"]
+        .sum()
+        .rename(columns={"orders": "sel_orders"})
+    )
+    merged = sc_f.merge(tot_night, on=["store_id", "week_num"], how="left").merge(
+        sel_night, on=["store_id", "week_num"], how="left"
+    )
+    merged["tot_orders"] = merged["tot_orders"].fillna(0)
+    merged["sel_orders"] = merged["sel_orders"].fillna(0)
+    merged["share"] = merged.apply(
+        lambda r: (r["sel_orders"] / r["tot_orders"]) if r["tot_orders"] > 0 else 0.0,
+        axis=1,
+    )
+    return float((merged["store_cost"] * merged["share"]).sum())
+
+
+def allocate_store_cost_by_dim(
+    dim: str,
+    cube_scope_all_groups: pd.DataFrame,
+    cube_filtered: pd.DataFrame,
+    sc_base: pd.DataFrame,
+) -> pd.Series:
+    """Return a Series mapping each value of `dim` to its allocated night store cost."""
+    if sel_band not in ("All Hour Bands", "00-03 Night"):
+        return pd.Series(dtype=float)
+
+    sc_f = filter_week(sc_base.copy())
+    if sel_city != "All Cities":
+        sc_f = sc_f[sc_f["city"] == sel_city]
+    if sel_store != "All Stores":
+        sc_f = sc_f[sc_f["store_id"] == sel_store]
+    if sc_f.empty:
+        return pd.Series(dtype=float)
+
+    if dim == "hour_band":
+        val = allocate_store_cost(cube_scope_all_groups, cube_filtered, sc_base)
+        return pd.Series({"00-03 Night": val})
+
+    if dim == "experiment_group":
+        tot_night = (
+            cube_scope_all_groups[cube_scope_all_groups["hour_band"] == "00-03 Night"]
+            .groupby(["store_id", "week_num"], as_index=False)["orders"]
+            .sum()
+            .rename(columns={"orders": "tot_orders"})
+        )
+        grp_night = (
+            cube_filtered[cube_filtered["hour_band"] == "00-03 Night"]
+            .groupby(["store_id", "week_num", "experiment_group"], as_index=False)["orders"]
+            .sum()
+        )
+        m = sc_f.merge(tot_night, on=["store_id", "week_num"], how="inner").merge(
+            grp_night, on=["store_id", "week_num"], how="inner"
+        )
+        m["alloc_cost"] = m["store_cost"] * (m["orders"] / m["tot_orders"])
+        return m.groupby("experiment_group")["alloc_cost"].sum()
+
+    # city, store_id, or week_num
+    if sel_group == "All Groups":
+        return sc_f.groupby(dim)["store_cost"].sum()
+
+    tot_night = (
+        cube_scope_all_groups[cube_scope_all_groups["hour_band"] == "00-03 Night"]
+        .groupby(["store_id", "week_num"], as_index=False)["orders"]
+        .sum()
+        .rename(columns={"orders": "tot_orders"})
+    )
+    sel_night = (
+        cube_filtered[cube_filtered["hour_band"] == "00-03 Night"]
+        .groupby(["store_id", "week_num"], as_index=False)["orders"]
+        .sum()
+        .rename(columns={"orders": "sel_orders"})
+    )
+    m = sc_f.merge(tot_night, on=["store_id", "week_num"], how="left").merge(
+        sel_night, on=["store_id", "week_num"], how="left"
+    )
+    m["tot_orders"] = m["tot_orders"].fillna(0)
+    m["sel_orders"] = m["sel_orders"].fillna(0)
+    m["alloc_cost"] = m.apply(
+        lambda r: (r["store_cost"] * r["sel_orders"] / r["tot_orders"]) if r["tot_orders"] > 0 else 0.0,
+        axis=1,
+    )
+    return m.groupby(dim)["alloc_cost"].sum()
+
+
+# Filter cube (keep all-group scope for accurate night-order share allocation)
+cube_scope_all_groups = filter_week(cube.copy())
 if sel_city != "All Cities":
-    f_cube = f_cube[f_cube["city"] == sel_city]
+    cube_scope_all_groups = cube_scope_all_groups[cube_scope_all_groups["city"] == sel_city]
+if sel_store != "All Stores":
+    cube_scope_all_groups = cube_scope_all_groups[cube_scope_all_groups["store_id"] == sel_store]
+
+f_cube = cube_scope_all_groups.copy()
 if sel_band != "All Hour Bands":
     f_cube = f_cube[f_cube["hour_band"] == sel_band]
 if sel_group != "All Groups":
     f_cube = f_cube[f_cube["experiment_group"] == sel_group]
 
-# Fixed store cost applies only to 00-03 Night and is shared across both experiment groups
-if sel_group == "All Groups" and sel_band in ("All Hour Bands", "00-03 Night"):
-    f_sc = filter_week(store_cost_df.copy())
-    if sel_city != "All Cities":
-        f_sc = f_sc[f_sc["city"] == sel_city]
-    total_store_cost = float(f_sc["store_cost"].sum())
-else:
-    total_store_cost = 0.0
+total_store_cost = allocate_store_cost(cube_scope_all_groups, f_cube, store_cost_df)
 
-f_rep = repeat_df.copy()
+# Exact Night repeat rate: distinct customers with 2+ night orders / distinct night customers
+f_nrep = filter_week(night_rep_df.copy())
 if sel_city != "All Cities":
-    f_rep = f_rep[f_rep["city"] == sel_city]
-if sel_band != "All Hour Bands":
-    f_rep = f_rep[f_rep["hour_band"] == sel_band]
+    f_nrep = f_nrep[f_nrep["city"] == sel_city]
+if sel_store != "All Stores":
+    f_nrep = f_nrep[f_nrep["store_id"] == sel_store]
 if sel_group != "All Groups":
-    f_rep = f_rep[f_rep["experiment_group"] == sel_group]
-rep_rate = 100.0 * f_rep["repeat_customers"].sum() / f_rep["customers"].sum() if f_rep["customers"].sum() > 0 else 0.0
+    f_nrep = f_nrep[f_nrep["experiment_group"] == sel_group]
+
+if not f_nrep.empty:
+    cust_night_totals = f_nrep.groupby("customer_id")["night_orders"].sum()
+    n_night_cust = int(len(cust_night_totals))
+    n_night_repeat = int((cust_night_totals >= 2).sum())
+    night_repeat_rate = 100.0 * n_night_repeat / n_night_cust if n_night_cust > 0 else 0.0
+else:
+    n_night_cust, n_night_repeat, night_repeat_rate = 0, 0, 0.0
 
 # ---------------------------------------------------------------------------
 # Tabs
@@ -116,16 +246,46 @@ with tab_ov:
     c1.metric("Delivered Orders", f"{orders:,}")
     c2.metric("Gross GMV", f"₹{gmv:,.0f}")
     c3.metric("AOV", f"₹{aov:,.2f}")
-    c4.metric("CM / Order", f"₹{cm_per_ord:,.2f}", delta=f"₹{cm_total:,.0f} total")
-    c5.metric("Repeat Rate (Post)", f"{rep_rate:.2f}%")
-    c6.metric("On-Time %", f"{on_time_pct:.2f}%", delta=f"Refund {refund_pct:.2f}%", delta_color="inverse")
+    c4.metric(
+        "CM / Order",
+        f"₹{cm_per_ord:,.2f}",
+        delta=f"₹{cm_total:,.0f} total",
+    )
+    c5.metric(
+        "Night repeat rate",
+        f"{night_repeat_rate:.2f}%",
+        delta=f"{n_night_repeat:,} / {n_night_cust:,} cust",
+        delta_color="off",
+    )
+    c6.metric(
+        "On-Time %",
+        f"{on_time_pct:.2f}%",
+        delta=f"Refund {refund_pct:.2f}%",
+        delta_color="inverse",
+    )
+
+    if sel_group != "All Groups" and total_store_cost > 0:
+        st.caption(
+            f"**Assumption:** Fixed night store cost (`₹{total_store_cost:,.0f}` shown for `{sel_group}`) is "
+            "allocated proportionally by **night-order share** within each `(store_id, week)`."
+        )
+    elif total_store_cost > 0:
+        st.caption(f"Includes `₹{total_store_cost:,.0f}` in fixed night store cost (₹2,300/store-night).")
 
     st.subheader("Weekly Orders Trend")
     wk_agg = f_cube.groupby("week_num", as_index=False)["orders"].sum().set_index("week_num")
     st.bar_chart(wk_agg)
 
-    st.subheader("Drill-Down Table")
-    dim = st.radio("Group by", ["city", "hour_band", "week_num", "experiment_group"], horizontal=True)
+    st.subheader("Drill-Down Table (City → Store supported)")
+    dim_options = ["city", "store_id", "hour_band", "week_num", "experiment_group"]
+    default_dim_idx = 1 if sel_city != "All Cities" else 0
+    dim = st.radio("Group by", dim_options, index=default_dim_idx, horizontal=True)
+    if dim == "experiment_group" and sel_band in ("All Hour Bands", "00-03 Night"):
+        st.caption(
+            "**Assumption:** Night store cost in the `experiment_group` drill-down is allocated proportionally "
+            "by each group's **night-order share** within each `(store_id, week)`."
+        )
+
     grp = f_cube.groupby(dim, as_index=False).agg(
         orders=("orders", "sum"),
         gmv=("gmv", "sum"),
@@ -137,19 +297,9 @@ with tab_ov:
     )
     if after_refunds:
         grp["net_revenue"] = grp["net_revenue"] - 0.22 * grp["refunded_gmv"]
-    grp["store_cost"] = 0.0
-    if sel_group == "All Groups" and sel_band in ("All Hour Bands", "00-03 Night"):
-        f_sc_all = filter_week(store_cost_df.copy())
-        if sel_city != "All Cities":
-            f_sc_all = f_sc_all[f_sc_all["city"] == sel_city]
-        if dim == "city":
-            sc_map = f_sc_all.groupby("city")["store_cost"].sum()
-            grp["store_cost"] = grp["city"].map(sc_map).fillna(0.0)
-        elif dim == "week_num":
-            sc_map = f_sc_all.groupby("week_num")["store_cost"].sum()
-            grp["store_cost"] = grp["week_num"].map(sc_map).fillna(0.0)
-        elif dim == "hour_band":
-            grp.loc[grp["hour_band"] == "00-03 Night", "store_cost"] = float(f_sc_all["store_cost"].sum())
+
+    sc_map = allocate_store_cost_by_dim(dim, cube_scope_all_groups, f_cube, store_cost_df)
+    grp["store_cost"] = grp[dim].map(sc_map).fillna(0.0) if not sc_map.empty else 0.0
 
     grp["net_gmv"] = grp["gmv"] - grp["refunded_gmv"]
     grp["aov"] = grp["gmv"] / grp["orders"]
@@ -158,8 +308,19 @@ with tab_ov:
     grp["on_time_pct"] = 100.0 * grp["on_time_orders"] / grp["orders"]
     grp["refund_pct"] = 100.0 * grp["refunded_gmv"] / grp["gmv"]
 
-    show_cols = [dim, "orders", "gmv", "net_gmv", "aov", "cm_per_order", "cm_total", "on_time_pct", "refund_pct"]
-    st.dataframe(grp[show_cols], use_container_width=True, hide_index=True)
+    show_cols = [
+        dim,
+        "orders",
+        "gmv",
+        "net_gmv",
+        "aov",
+        "store_cost",
+        "cm_per_order",
+        "cm_total",
+        "on_time_pct",
+        "refund_pct",
+    ]
+    st.dataframe(grp[show_cols].sort_values(dim), use_container_width=True, hide_index=True)
 
 with tab_ue:
     st.info(
@@ -173,6 +334,14 @@ with tab_ue:
     st.subheader("Night Variable Margin vs. Fixed Store Cost by City")
     st.dataframe(pd.DataFrame(m2m4["m2_night_var_vs_fixed"]), use_container_width=True, hide_index=True)
 
+    st.subheader("Consolidation Sensitivity: Halving Night Stores (4 → 2) in Gurugram & Hyderabad")
+    st.caption(
+        "Even at **100% order retention**, halving stores from 4 to 2 at the current blended fee leaves "
+        "Gurugram (**−₹7,780**) and Hyderabad (**−₹6,296**) slightly negative. Profitability requires combining "
+        "consolidation with restoring the ₹25 delivery fee (holding ≥81% order retention)."
+    )
+    st.dataframe(pd.DataFrame(m2m4["m2_consolidation_scenarios"]), use_container_width=True, hide_index=True)
+
     st.subheader("Hour Band × City Breakdown")
     st.dataframe(pd.DataFrame(m2m4["m2_by_hour_band_city"]), use_container_width=True, hide_index=True)
 
@@ -184,6 +353,11 @@ with tab_exp:
     )
     nov_df = pd.DataFrame(m2m4["m4_novelty_weekly"])
     st.subheader("Week-by-Week Novelty Decay (Free Delivery Lift % vs. Control)")
+    st.caption(
+        "Lift fell sharply after launch weeks (W9–W10), plateaued around +10%–14% in W11–W14, and became "
+        "statistically indistinguishable from zero in W15 (+7.47%, p=0.062) and W16 (−0.03%, p=0.994). "
+        "This is strong evidence of novelty decay; monitor additional weeks before assuming zero long-run effect."
+    )
     st.line_chart(nov_df.set_index("week")["lift_pct"])
     st.dataframe(nov_df, use_container_width=True, hide_index=True)
 

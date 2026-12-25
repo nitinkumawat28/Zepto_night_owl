@@ -105,18 +105,6 @@
       "total_cm": 2251309.39
     },
     {
-      "city": "Mumbai",
-      "hour_band": "06-21 Core Day",
-      "orders": 39821,
-      "avg_gmv": 574.83,
-      "avg_net_rev": 138.91,
-      "avg_rider": 34.0,
-      "avg_pkg": 7.0,
-      "avg_store_cost": 0.0,
-      "cm_per_order": 97.91,
-      "total_cm": 3898850.87
-    },
-    {
       "city": "Bengaluru",
       "hour_band": "06-21 Core Day",
       "orders": 43722,
@@ -127,6 +115,18 @@
       "avg_store_cost": 0.0,
       "cm_per_order": 97.91,
       "total_cm": 4280655.1
+    },
+    {
+      "city": "Mumbai",
+      "hour_band": "06-21 Core Day",
+      "orders": 39821,
+      "avg_gmv": 574.83,
+      "avg_net_rev": 138.91,
+      "avg_rider": 34.0,
+      "avg_pkg": 7.0,
+      "avg_store_cost": 0.0,
+      "cm_per_order": 97.91,
+      "total_cm": 3898850.87
     },
     {
       "city": "Gurugram",
@@ -223,6 +223,68 @@
       "total_cm_incl_store": -17815.72
     }
   ],
+  "m2_consolidation_scenarios": [
+    {
+      "city": "Gurugram",
+      "retention_pct": 100,
+      "retained_orders": 5239.0,
+      "fixed_2_store_cost": 257600.0,
+      "cm_current_fee_total": -7779.95,
+      "cm_current_fee_per_order": -1.49,
+      "cm_if_25_fee_restored_total": 63570.05,
+      "cm_if_25_fee_restored_per_order": 12.13
+    },
+    {
+      "city": "Gurugram",
+      "retention_pct": 90,
+      "retained_orders": 4715.0,
+      "fixed_2_store_cost": 257600.0,
+      "cm_current_fee_total": -32761.96,
+      "cm_current_fee_per_order": -6.95,
+      "cm_if_25_fee_restored_total": 31453.04,
+      "cm_if_25_fee_restored_per_order": 6.67
+    },
+    {
+      "city": "Gurugram",
+      "retention_pct": 80,
+      "retained_orders": 4191.0,
+      "fixed_2_store_cost": 257600.0,
+      "cm_current_fee_total": -57743.96,
+      "cm_current_fee_per_order": -13.78,
+      "cm_if_25_fee_restored_total": -663.96,
+      "cm_if_25_fee_restored_per_order": -0.16
+    },
+    {
+      "city": "Hyderabad",
+      "retention_pct": 100,
+      "retained_orders": 5061.0,
+      "fixed_2_store_cost": 257600.0,
+      "cm_current_fee_total": -6296.17,
+      "cm_current_fee_per_order": -1.24,
+      "cm_if_25_fee_restored_total": 60078.83,
+      "cm_if_25_fee_restored_per_order": 11.87
+    },
+    {
+      "city": "Hyderabad",
+      "retention_pct": 90,
+      "retained_orders": 4555.0,
+      "fixed_2_store_cost": 257600.0,
+      "cm_current_fee_total": -31426.56,
+      "cm_current_fee_per_order": -6.9,
+      "cm_if_25_fee_restored_total": 28310.94,
+      "cm_if_25_fee_restored_per_order": 6.22
+    },
+    {
+      "city": "Hyderabad",
+      "retention_pct": 80,
+      "retained_orders": 4049.0,
+      "fixed_2_store_cost": 257600.0,
+      "cm_current_fee_total": -56556.94,
+      "cm_current_fee_per_order": -13.97,
+      "cm_if_25_fee_restored_total": -3456.94,
+      "cm_if_25_fee_restored_per_order": -0.85
+    }
+  ],
   "m4_srm": {
     "n_total": 42000,
     "n_free_delivery": 21098,
@@ -317,10 +379,10 @@
       "p": 0.0
     },
     "aov_gmv_per_night_order": {
-      "treat": 475.5359407134696,
-      "ctrl": 474.54272205460296,
+      "treat": 475.53594071346964,
+      "ctrl": 474.542722054603,
       "diff": 0.9932186588666241,
-      "lift_pct": 0.20930015627809798,
+      "lift_pct": 0.20930015627809795,
       "se": 2.6440098934586977,
       "ci_lo": -4.1890407323124235,
       "ci_hi": 6.175478050045672,
@@ -340,13 +402,13 @@
     },
     "var_cm_per_night_order": {
       "treat": 37.25838391519614,
-      "ctrl": 61.98528149238354,
-      "diff": -24.7268975771874,
-      "lift_pct": -39.89156293534897,
+      "ctrl": 61.98528149238356,
+      "diff": -24.726897577187415,
+      "lift_pct": -39.891562935348986,
       "se": 0.5794751591252003,
-      "ci_lo": -25.862668889072793,
-      "ci_hi": -23.59112626530201,
-      "z": -42.67119511130753,
+      "ci_lo": -25.862668889072808,
+      "ci_hi": -23.591126265302023,
+      "z": -42.671195111307554,
       "p": 0.0
     },
     "var_cm_per_assigned_user": {

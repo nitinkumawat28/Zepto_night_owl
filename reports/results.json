@@ -265,16 +265,16 @@
         "rows_removed": 2569
       },
       {
-        "category": "status_refunded",
-        "rows_removed": 123
-      },
-      {
         "category": "status_delivered",
         "rows_removed": 3477
       },
       {
         "category": "status_cancelled",
         "rows_removed": 102
+      },
+      {
+        "category": "status_refunded",
+        "rows_removed": 123
       },
       {
         "category": "test_rows_duplicated",
