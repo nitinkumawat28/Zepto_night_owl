@@ -5,10 +5,10 @@ Engine: **DuckDB 2.0.1 + Python** (with independent `pandas` cross-check: **27/2
 
 ---
 
-## Submission Links (fill in after pushing to GitHub)
+## Submission Links
 
-- **Public GitHub Repo (SQL & code):** `<PASTE_YOUR_GITHUB_REPO_URL>`
-- **Public Report Doc (PDF in repo):** [reports/Zippto_Night_Owl_Report.pdf](reports/Zippto_Night_Owl_Report.pdf) *(becomes `https://github.com/<user>/<repo>/blob/main/reports/Zippto_Night_Owl_Report.pdf`)*
+- **Public GitHub Repo (SQL & code):** https://github.com/nitinkumawat28/Zepto_night_owl
+- **Public Report Doc (PDF in repo):** https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf
 - **Live Dashboard Link (Streamlit Cloud):** `<PASTE_YOUR_STREAMLIT_APP_URL>` *(deploy `app.py` on https://share.streamlit.io)*
 
 ---
@@ -86,4 +86,4 @@ streamlit run app.py        # Launch Streamlit dashboard locally
    - `.gitignore` keeps all raw CSV/JSON files, `*.duckdb`, and `powerbi/data/*.csv` out of git.
 2. Go to **https://share.streamlit.io** → **New app** → pick your public GitHub repo → Main file path: **`app.py`** → **Deploy**.
    - Copy the generated `https://...streamlit.app` URL as your **live dashboard link**.
-3. Use `https://github.com/<user>/<repo>/blob/main/reports/Zippto_Night_Owl_Report.pdf` as your **public report doc link**.
+3. Your public report doc link is live at: `https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf`.
