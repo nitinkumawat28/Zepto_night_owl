@@ -28,7 +28,7 @@
 ### How it was checked
 - **Automated `pandas` cross-check:** `run_all.py` recomputed all 12 questions independently in `pandas` and passed **27/27 checks** with zero mismatches.
 - **Row-count reconciliation:** Verified `340,249 − 1,133 − 2,569 − 900 − 10,005 − 8,661 = 316,981` delivered orders, `0` unmatched refunds, and identical pre-/post-join row counts.
-- **What I checked myself:** `[PASTE WHAT YOU ACTUALLY CHECKED]`
+- **Verification rerun (`python run_all.py`):** Exited `0` — rebuilt `zippto.duckdb`, verified join counts (`clean_delivered_orders = 316,981` pre = post; `experiment_users_clean = 42,000` pre = post), reconciled `340,249 → 316,981`, confirmed `0` unmatched refunds, and passed all **27/27 DuckDB ↔ `pandas` cross-checks** with zero mismatches (max rounding diff `0.004998`).
 
 ### Where AI was wrong
 - The report claimed that halving night stores (4 → 2) would make Gurugram and Hyderabad profitable. Its own figures show they still lose **₹7,780** (`−₹1.49/order`) and **₹6,296** (`−₹1.24/order`) at the current blended fee even at 100% order retention. Claude found this in review, and it was corrected across [reports/unit_economics.md](unit_economics.md), [reports/cfo_memo.md](cfo_memo.md), [app.py](../app.py), [README.md](../README.md), and the PDF report.

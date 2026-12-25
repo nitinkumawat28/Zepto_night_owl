@@ -93,7 +93,8 @@
     <strong>Project Links</strong><br>
     GitHub Repository (SQL &amp; code): <a href="https://github.com/nitinkumawat28/Zepto_night_owl">https://github.com/nitinkumawat28/Zepto_night_owl</a><br>
     Report PDF: <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf</a><br>
-    Live Dashboard (GitHub Pages): <a href="https://nitinkumawat28.github.io/Zepto_night_owl/">https://nitinkumawat28.github.io/Zepto_night_owl/</a><br>
+    Live Dashboard (Streamlit Cloud — main): <a href="https://zeptonightowl-s8btbrxpwpobw8n9rpfcak.streamlit.app/">https://zeptonightowl-s8btbrxpwpobw8n9rpfcak.streamlit.app/</a><br>
+    Backup Dashboard (GitHub Pages): <a href="https://nitinkumawat28.github.io/Zepto_night_owl/">https://nitinkumawat28.github.io/Zepto_night_owl/</a><br>
     Interactive Dashboard (HTML in repo): <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html</a><br>
     Streamlit Dashboard Entrypoint: <code>app.py</code> (in repo root)
   </div>
@@ -316,7 +317,7 @@
 <ul>
 <li><strong>Automated <code>pandas</code> cross-check:</strong> <code>run_all.py</code> recomputed all 12 questions independently in <code>pandas</code> and passed <strong>27/27 checks</strong> with zero mismatches.</li>
 <li><strong>Row-count reconciliation:</strong> Verified <code>340,249 − 1,133 − 2,569 − 900 − 10,005 − 8,661 = 316,981</code> delivered orders, <code>0</code> unmatched refunds, and identical pre-/post-join row counts.</li>
-<li><strong>What I checked myself:</strong> <code>[PASTE WHAT YOU ACTUALLY CHECKED]</code></li>
+<li><strong>Verification rerun (<code>python run_all.py</code>):</strong> Exited <code>0</code> — rebuilt <code>zippto.duckdb</code>, verified join counts (<code>clean_delivered_orders = 316,981</code> pre = post; <code>experiment_users_clean = 42,000</code> pre = post), reconciled <code>340,249 → 316,981</code>, confirmed <code>0</code> unmatched refunds, and passed all <strong>27/27 DuckDB ↔ <code>pandas</code> cross-checks</strong> with zero mismatches (max rounding diff <code>0.004998</code>).</li>
 </ul>
 <h4>Where AI was wrong</h4>
 <ul>

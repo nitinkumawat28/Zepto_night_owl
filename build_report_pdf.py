@@ -202,7 +202,8 @@ def main() -> None:
     <strong>Project Links</strong><br>
     GitHub Repository (SQL &amp; code): <a href="https://github.com/nitinkumawat28/Zepto_night_owl">https://github.com/nitinkumawat28/Zepto_night_owl</a><br>
     Report PDF: <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf</a><br>
-    Live Dashboard (GitHub Pages): <a href="https://nitinkumawat28.github.io/Zepto_night_owl/">https://nitinkumawat28.github.io/Zepto_night_owl/</a><br>
+    Live Dashboard (Streamlit Cloud — main): <a href="https://zeptonightowl-s8btbrxpwpobw8n9rpfcak.streamlit.app/">https://zeptonightowl-s8btbrxpwpobw8n9rpfcak.streamlit.app/</a><br>
+    Backup Dashboard (GitHub Pages): <a href="https://nitinkumawat28.github.io/Zepto_night_owl/">https://nitinkumawat28.github.io/Zepto_night_owl/</a><br>
     Interactive Dashboard (HTML in repo): <a href="https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html">https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/dashboard/index.html</a><br>
     Streamlit Dashboard Entrypoint: <code>app.py</code> (in repo root)
   </div>
