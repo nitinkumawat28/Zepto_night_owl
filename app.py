@@ -205,22 +205,30 @@ if sel_group != "All Groups":
 
 total_store_cost = allocate_store_cost(cube_scope_all_groups, f_cube, store_cost_df)
 
-# Exact Night repeat rate: distinct customers with 2+ night orders / distinct night customers
-f_nrep = filter_week(night_rep_df.copy())
-if sel_city != "All Cities":
-    f_nrep = f_nrep[f_nrep["city"] == sel_city]
-if sel_store != "All Stores":
-    f_nrep = f_nrep[f_nrep["store_id"] == sel_store]
-if sel_group != "All Groups":
-    f_nrep = f_nrep[f_nrep["experiment_group"] == sel_group]
+# Exact Night repeat rate: distinct anonymous customers with 2+ night orders / distinct night customers
+is_pre_launch_selection = sel_period == "Pre-Launch (W1–W8)" or (
+    sel_period.startswith("Week ") and int(sel_period.split()[1]) < 9
+)
+is_single_post_week = sel_period.startswith("Week ") and int(sel_period.split()[1]) >= 9
 
-if not f_nrep.empty:
-    cust_night_totals = f_nrep.groupby("customer_id")["night_orders"].sum()
-    n_night_cust = int(len(cust_night_totals))
-    n_night_repeat = int((cust_night_totals >= 2).sum())
-    night_repeat_rate = 100.0 * n_night_repeat / n_night_cust if n_night_cust > 0 else 0.0
+if is_pre_launch_selection:
+    n_night_cust, n_night_repeat, night_repeat_rate = 0, 0, None
 else:
-    n_night_cust, n_night_repeat, night_repeat_rate = 0, 0, 0.0
+    f_nrep = filter_week(night_rep_df.copy())
+    if sel_city != "All Cities":
+        f_nrep = f_nrep[f_nrep["city"] == sel_city]
+    if sel_store != "All Stores":
+        f_nrep = f_nrep[f_nrep["store_id"] == sel_store]
+    if sel_group != "All Groups":
+        f_nrep = f_nrep[f_nrep["experiment_group"] == sel_group]
+
+    if not f_nrep.empty:
+        cust_night_totals = f_nrep.groupby("cust_key")["night_orders"].sum()
+        n_night_cust = int(len(cust_night_totals))
+        n_night_repeat = int((cust_night_totals >= 2).sum())
+        night_repeat_rate = 100.0 * n_night_repeat / n_night_cust if n_night_cust > 0 else 0.0
+    else:
+        n_night_cust, n_night_repeat, night_repeat_rate = 0, 0, 0.0
 
 # ---------------------------------------------------------------------------
 # Tabs
@@ -251,12 +259,25 @@ with tab_ov:
         f"₹{cm_per_ord:,.2f}",
         delta=f"₹{cm_total:,.0f} total",
     )
-    c5.metric(
-        "Night repeat rate",
-        f"{night_repeat_rate:.2f}%",
-        delta=f"{n_night_repeat:,} / {n_night_cust:,} cust",
-        delta_color="off",
-    )
+    if night_repeat_rate is None:
+        c5.metric(
+            "Night repeat rate",
+            "N/A",
+            delta="No night delivery pre-launch",
+            delta_color="off",
+        )
+    else:
+        rep_note = (
+            f"{n_night_repeat:,} / {n_night_cust:,} · within {sel_period} only"
+            if is_single_post_week
+            else f"{n_night_repeat:,} / {n_night_cust:,} cust"
+        )
+        c5.metric(
+            "Night repeat rate",
+            f"{night_repeat_rate:.2f}%",
+            delta=rep_note,
+            delta_color="off",
+        )
     c6.metric(
         "On-Time %",
         f"{on_time_pct:.2f}%",

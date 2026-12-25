@@ -323,8 +323,8 @@ def main() -> None:
             """
         ).df()
 
-        # Exact night repeat customer table (city, store_id, week_num, experiment_group, customer_id, night_orders)
-        # Enables exact distinct-customer 2+ night repeat rate across any filter combination.
+        # Exact anonymized night repeat customer table (city, store_id, week_num, experiment_group, cust_key, night_orders)
+        # Uses anonymous sequential integer cust_key (no raw customer_id exposed in repo).
         dash_night_cust = con.execute(
             """
             SELECT
@@ -332,12 +332,12 @@ def main() -> None:
                 o.store_id,
                 FLOOR(DATEDIFF('day', DATE '2026-08-03', o.order_date_ist) / 7)::INT + 1 AS week_num,
                 u.experiment_group,
-                o.customer_id,
+                DENSE_RANK() OVER (ORDER BY o.customer_id)::INT AS cust_key,
                 COUNT(*)::INT AS night_orders
             FROM clean_delivered_orders o
             JOIN experiment_users_clean u USING (customer_id)
             WHERE o.is_night = TRUE
-            GROUP BY 1, 2, 3, 4, 5
+            GROUP BY 1, 2, 3, 4, o.customer_id
             """
         ).df()
 
@@ -512,8 +512,8 @@ def main() -> None:
     night_cust_path = DASH_DIR / "night_repeat.csv"
     dash_night_cust.to_csv(night_cust_path, index=False)
 
-    # Verify default post-launch night repeat rate = 85.72%
-    nc_post = dash_night_cust[dash_night_cust["week_num"] >= 9].groupby("customer_id")["night_orders"].sum()
+    # Verify default post-launch night repeat rate = 85.72% (using anonymous cust_key)
+    nc_post = dash_night_cust[dash_night_cust["week_num"] >= 9].groupby("cust_key")["night_orders"].sum()
     default_rep_pct = 100.0 * (nc_post >= 2).mean()
     print(f"\nVerified default night repeat rate (W9-W16): {default_rep_pct:.2f}% ({int((nc_post >= 2).sum())}/{len(nc_post)})")
 

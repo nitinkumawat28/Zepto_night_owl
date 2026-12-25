@@ -22,7 +22,7 @@ def build_night_repeat_lookup(path: Path) -> dict:
         for r in csv.DictReader(f):
             wk = int(r["week_num"])
             if wk >= 9:
-                rows.append((r["city"], r["store_id"], r["experiment_group"], r["customer_id"], int(r["night_orders"])))
+                rows.append((r["city"], r["store_id"], r["experiment_group"], r["cust_key"], int(r["night_orders"])))
 
     def rate(subset):
         totals = {}
@@ -647,11 +647,24 @@ def main() -> None:
     }
 
     function repeatRateFor(f) {
+      const isPre = f.week === "PRE" || (f.week !== "ALL" && f.week !== "POST" && Number(f.week) < 9);
+      if (isPre) return { isNA: true, note: "No night delivery pre-launch" };
       const lu = DATA.night_repeat_lookup;
-      if (f.store !== "ALL" && lu.by_store[f.store]) return lu.by_store[f.store];
-      if (f.city !== "ALL" && lu.by_city[f.city]) return lu.by_city[f.city];
-      if (f.group !== "ALL" && lu.by_group[f.group]) return lu.by_group[f.group];
-      return lu.ALL;
+      const base = (f.store !== "ALL" && lu.by_store[f.store])
+        ? lu.by_store[f.store]
+        : (f.city !== "ALL" && lu.by_city[f.city])
+          ? lu.by_city[f.city]
+          : (f.group !== "ALL" && lu.by_group[f.group])
+            ? lu.by_group[f.group]
+            : lu.ALL;
+      const isSingleWeek = f.week !== "ALL" && f.week !== "POST" && Number(f.week) >= 9;
+      return {
+        isNA: false,
+        pct: base.pct,
+        note: isSingleWeek
+          ? `${fmtInt(base.rep)} / ${fmtInt(base.cust)} · within W${f.week} only (note: W9–W16 pool shown)`
+          : `${fmtInt(base.rep)} / ${fmtInt(base.cust)} night cust (W9–W16)`,
+      };
     }
 
     function summarize(rows, storeCost, afterRef = false) {
@@ -697,7 +710,7 @@ def main() -> None:
         { label: "Gross GMV", value: fmtINR0(sum.gmv), note: `Refund rate ${fmtPct(sum.refundPct)}` },
         { label: "AOV (GMV / Order)", value: fmtINR(sum.aov), note: `Net rev ${fmtINR(sum.netRevPerOrd)}/ord` },
         { label: "Margin / Order (CM)", value: fmtINR(sum.cmPerOrd), cls: sum.cmPerOrd >= 0 ? "pos" : "neg", note: storeNote },
-        { label: "Night repeat rate", value: fmtPct(rep.pct), note: `${fmtInt(rep.rep)} / ${fmtInt(rep.cust)} night cust (W9–W16)` },
+        { label: "Night repeat rate", value: rep.isNA ? "N/A" : fmtPct(rep.pct), note: rep.note },
         { label: "On-Time %", value: fmtPct(sum.onTimePct), note: "Delivered ≤ promised mins" },
       ];
       document.getElementById("kpiRow").innerHTML = kpis.map(k =>

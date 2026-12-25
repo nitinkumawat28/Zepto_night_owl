@@ -16,3 +16,19 @@
 1. **Refund key discovery (Step 1):** Documentation said refunds are "linked by `order_id`", but raw `REFUNDED` rows use a `-R` suffix (e.g., `O0306630-R`). Caught during profiling; fixed by stripping `-R` via `REGEXP_REPLACE(order_id, '-R$', '')`.
 2. **Helper column inside `drop_duplicates()` (Step 2 exploration):** In a quick exploratory Python snippet, adding `is_exact_dup` before calling `drop_duplicates()` caused exact-dup rows to stay separate in the follow-up printout. Caught immediately and re-ran cleanly without the helper column.
 3. **Non-deterministic `exact_rn` vs `oid_rn` overlap in `sql/01_cleaning.sql` (Step 3 first run):** On the first run of `run_all.py`, `exact_duplicate_rows` (`1,133`) + `non_exact_order_id_duplicate_rows` (`2,835`) summed to `3,968` instead of `3,702` because `ROW_NUMBER()` for `exact_rn` used a non-unique `ORDER BY order_id`, picking a different survivor than `oid_rn`. Caught immediately from the audit table, refactored into a clean two-stage CTE (`exact_flagged` → `oid_flagged` over `exact_rn = 1`), and re-ran `run_all.py` so `1,133 + 2,569 = 3,702` exactly.
+
+## AI judgment
+
+### Where AI helped
+- Profiled all 6 raw CSV tables, `cost_sheet.json`, `questions.md`, and `README.md`, and flagged the `-R` refund `order_id` suffix and UTC/IST mix.
+- Wrote the DuckDB cleaning pipeline ([sql/01_cleaning.sql](../sql/01_cleaning.sql)), the 12 question queries ([sql/q01.sql](../sql/q01.sql)–[sql/q12.sql](../sql/q12.sql)), and [run_all.py](../run_all.py) with automated `pandas` cross-checks and join-safety checks.
+- Built the unit economics and experiment readout scripts ([build_m2_m4_m5.py](../build_m2_m4_m5.py)), the offline HTML dashboard ([build_dashboard.py](../build_dashboard.py)), the Streamlit app ([app.py](../app.py)), the Power BI star-schema export ([export_powerbi_data.py](../export_powerbi_data.py)), and the PDF report builder ([build_report_pdf.py](../build_report_pdf.py)).
+- Drafted [reports/data_quality.md](data_quality.md), [reports/unit_economics.md](unit_economics.md), [reports/answers.md](answers.md), [reports/experiment_readout.md](experiment_readout.md), [reports/cfo_memo.md](cfo_memo.md), and [README.md](../README.md).
+
+### How it was checked
+- **Automated `pandas` cross-check:** `run_all.py` recomputed all 12 questions independently in `pandas` and passed **27/27 checks** with zero mismatches.
+- **Row-count reconciliation:** Verified `340,249 − 1,133 − 2,569 − 900 − 10,005 − 8,661 = 316,981` delivered orders, `0` unmatched refunds, and identical pre-/post-join row counts.
+- **What I checked myself:** `[PASTE WHAT YOU ACTUALLY CHECKED]`
+
+### Where AI was wrong
+- The report claimed that halving night stores (4 → 2) would make Gurugram and Hyderabad profitable. Its own figures show they still lose **₹7,780** (`−₹1.49/order`) and **₹6,296** (`−₹1.24/order`) at the current blended fee even at 100% order retention. Claude found this in review, and it was corrected across [reports/unit_economics.md](unit_economics.md), [reports/cfo_memo.md](cfo_memo.md), [app.py](../app.py), [README.md](../README.md), and the PDF report.
