@@ -37,6 +37,14 @@ Engine: **DuckDB 2.0.1 + Python** (with independent `pandas` cross-check: **27/2
 
 ---
 
+## Bonus Analysis & Extensions
+
+- **Do night users order more during the day too?** **No.** Night users (`n = 8,968`) averaged `3.4391` post-launch day orders/user vs `3.4373` for non-night users (`p = 0.9602`), and pre-launch controlled DiD was `−0.0530` (`p = 0.0889`). Details: [reports/bonus_analysis.md](reports/bonus_analysis.md).
+- **4-week night demand forecast (W17–W20):** Linear trend on W9–W16 (`−51.61` orders/week) projects **`3,436`** (W17), **`3,384`** (W18), **`3,332`** (W19), and **`3,281`** (W20) night orders/week (trailing 4W avg `3,570`). Script: [build_bonus.py](build_bonus.py).
+- **Ask the Data chat tab:** Built into [app.py](app.py) — zero-API-key Q&A grounded directly in `results.json`, `m2_m4_results.json`, and `bonus_analysis.json` (including Q01 delivered orders and city-specific Q07 night margins).
+
+---
+
 ## Repository Structure
 
 ```text

@@ -42,3 +42,9 @@ Weekly night orders moved from **3,946 (W9)** to **3,538 (W16)**:
 | **W20** | **3,281** | 2,942 – 3,620 | 3,393 | 3,570 |
 
 **Assumptions:** Holds current pricing and store count constant. If the ₹25 delivery fee is restored or Gurugram/Hyderabad stores are consolidated (4 → 2), treat the lower half of the 95% PI (`~2,940–3,300` orders/week) as the conservative planning range.
+
+---
+
+## 3. Ask the Data Chat Tab (Streamlit)
+
+Added to [app.py](../app.py) as a zero-API-key, deterministic Q&A tab grounded directly in `results.json`, `m2_m4_results.json`, and `bonus_analysis.json`. Supports natural-language questions on Q01 delivered orders, city-specific Q07 night margins (e.g., *"Mumbai margin"*), night-vs-day ordering behavior, the 4-week forecast, repeat rate, refund rate, on-time %, AOV, net GMV, experiment lift/novelty, duplicates, and UTC counts.

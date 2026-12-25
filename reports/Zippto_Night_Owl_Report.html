@@ -323,4 +323,38 @@
 <ul>
 <li>The report claimed that halving night stores (4 → 2) would make Gurugram and Hyderabad profitable. Its own figures show they still lose <strong>₹7,780</strong> (<code>−₹1.49/order</code>) and <strong>₹6,296</strong> (<code>−₹1.24/order</code>) at the current blended fee even at 100% order retention. Claude found this in review, and it was corrected across reports/unit_economics.md, reports/cfo_memo.md, app.py, README.md, and the PDF report.</li>
 </ul></div>
+<div class="section"><div class="section-banner">7. Bonus: Day Behavior, 4-Week Forecast &amp; Ask the Data Chat</div><h2>Bonus Analysis — Day Behavior of Night Users &amp; 4-Week Night Forecast</h2>
+<p>Reproducible script: build_bonus.py · Data output: bonus_analysis.json.</p>
+<h3>1. Do Night Users Order More During the Day Too?</h3>
+<p><strong>Short answer: No.</strong> Across all 42,000 assigned users in Weeks 9–16, night users (<code>n = 8,968</code>) order during the day at essentially the <strong>exact same rate</strong> as non-night users (<code>n = 33,032</code>), both raw and after controlling for pre-launch baseline activity (Weeks 1–8).</p>
+<table><thead><tr><th>Comparison</th><th>Night Users</th><th>Non-Night Users</th><th>Diff</th><th>95% CI</th><th>p-value</th></tr></thead><tbody>
+<tr><td><strong>Post-launch day orders / user</strong> (raw)</td><td>3.4391</td><td>3.4373</td><td>+0.0018 (+0.05%)</td><td>[−0.0694, +0.0731]</td><td>0.9602</td></tr>
+<tr><td><strong>Post-launch day GMV / user</strong> (raw)</td><td>₹1,976.54</td><td>₹1,978.02</td><td>−₹1.48 (−0.07%)</td><td>[−₹44.08, +₹41.12]</td><td>0.9458</td></tr>
+<tr><td><strong>Pre-launch day orders / user</strong> (W1–W8)</td><td>3.4539</td><td>3.3991</td><td>+0.0548 (+1.61%)</td><td>[−0.0162, +0.1258]</td><td>0.1302</td></tr>
+<tr><td><strong>DiD change in day orders</strong> (post − pre)</td><td>−0.0148</td><td>+0.0382</td><td>−0.0530</td><td>[−0.1141, +0.0081]</td><td>0.0889</td></tr>
+<tr><td><strong>DiD change in day GMV</strong> (post − pre)</td><td>−₹14.53</td><td>+₹17.15</td><td>−₹31.69</td><td>[−₹70.57, +₹7.20]</td><td>0.1102</td></tr>
+</tbody></table>
+<p><em>(Note: Comparing night users against <strong>only active</strong> day-only users <code>n = 28,612</code> yields <code>3.44</code> vs <code>3.97</code> day orders/user, <code>p &lt; 0.0001</code>, but that gap is a selection artifact from excluding zero-order users from the day-only group. Within every pre-launch order bucket — <code>0</code>, <code>1–2</code>, <code>3–5</code>, <code>6+</code> — night users and non-night users have nearly identical post-launch day orders.)</em></p>
+<table><thead><tr><th>Pre-Launch Bucket (W1–W8)</th><th>Night Users</th><th>Non-Night Users</th><th>Diff</th></tr></thead><tbody>
+<tr><td>0 pre orders</td><td>1.212</td><td>1.279</td><td>−0.067</td></tr>
+<tr><td>1–2 pre orders</td><td>2.201</td><td>2.213</td><td>−0.012</td></tr>
+<tr><td>3–5 pre orders</td><td>3.677</td><td>3.716</td><td>−0.039</td></tr>
+<tr><td>6+ pre orders</td><td>6.455</td><td>6.518</td><td>−0.063</td></tr>
+</tbody></table>
+<h3>2. Four-Week Night Demand Forecast (Weeks 17–20)</h3>
+<p>Weekly night orders moved from <strong>3,946 (W9)</strong> to <strong>3,538 (W16)</strong>:</p>
+<ul>
+<li><strong>OLS linear trend (W9–W16):</strong> <code>−51.61</code> orders/week (residual SE = <code>88.30</code>).</li>
+<li><strong>Post-novelty linear trend (W11–W16):</strong> <code>−32.71</code> orders/week.</li>
+<li><strong>Trailing 4-week average (W13–W16):</strong> <code>3,570.0</code> orders/week.</li>
+</ul>
+<table><thead><tr><th>Forecast Week</th><th>Linear Trend (W9–W16)</th><th>95% Prediction Interval</th><th>Post-Novelty Trend (W11–W16)</th><th>Trailing 4-Week Avg</th></tr></thead><tbody>
+<tr><td><strong>W17</strong></td><td><strong>3,436</strong></td><td>3,162 – 3,710</td><td>3,491</td><td>3,570</td></tr>
+<tr><td><strong>W18</strong></td><td><strong>3,384</strong></td><td>3,091 – 3,678</td><td>3,458</td><td>3,570</td></tr>
+<tr><td><strong>W19</strong></td><td><strong>3,332</strong></td><td>3,017 – 3,648</td><td>3,425</td><td>3,570</td></tr>
+<tr><td><strong>W20</strong></td><td><strong>3,281</strong></td><td>2,942 – 3,620</td><td>3,393</td><td>3,570</td></tr>
+</tbody></table>
+<p><strong>Assumptions:</strong> Holds current pricing and store count constant. If the ₹25 delivery fee is restored or Gurugram/Hyderabad stores are consolidated (4 → 2), treat the lower half of the 95% PI (<code>~2,940–3,300</code> orders/week) as the conservative planning range.</p>
+<h3>3. Ask the Data Chat Tab (Streamlit)</h3>
+<p>Added to app.py as a zero-API-key, deterministic Q&amp;A tab grounded directly in <code>results.json</code>, <code>m2_m4_results.json</code>, and <code>bonus_analysis.json</code>. Supports natural-language questions on Q01 delivered orders, city-specific Q07 night margins (e.g., <em>&quot;Mumbai margin&quot;</em>), night-vs-day ordering behavior, the 4-week forecast, repeat rate, refund rate, on-time %, AOV, net GMV, experiment lift/novelty, duplicates, and UTC counts.</p></div>
 </body></html>

@@ -483,6 +483,37 @@ def answer_data_question(q: str) -> str:
             f"Halving stores (4→2) alone at 100% retention still leaves Gurugram (`₹{g100['cm_current_fee_total']:,.0f}`) "
             f"and Hyderabad (`₹{h100['cm_current_fee_total']:,.0f}`) negative unless the ₹25 fee is restored. *Source: Q07 & M2.*"
         )
+    # City-specific night margin from Q07
+    city_aliases = {
+        "bengaluru": "Bengaluru",
+        "bangalore": "Bengaluru",
+        "mumbai": "Mumbai",
+        "bombay": "Mumbai",
+        "gurugram": "Gurugram",
+        "gurgaon": "Gurugram",
+        "hyderabad": "Hyderabad",
+    }
+    matched_city = next((canon for alias, canon in city_aliases.items() if alias in ql), None)
+    if matched_city and any(k in ql for k in ["margin", "cm", "profit"]):
+        row = next(r for r in qs["q07"] if r["city"] == matched_city)
+        return (
+            f"**{matched_city} night contribution margin (Q07, W9–W16):** "
+            f"**₹{row['cm_per_night_order_inr']}/night order** "
+            f"(₹{row['cm_per_night_order_after_refunds_inr']}/order after refunds; "
+            f"rank #{int(row['worst_margin_rank'])} worst) across `{int(row['night_orders']):,}` night orders. "
+            f"Avg net rev `₹{row['avg_net_revenue']}` − rider `₹{row['avg_rider_cost']}` − pkg `₹{row['avg_packaging_cost']}` "
+            f"− store cost `₹{row['avg_night_store_cost']}`. *Source: Q07 (`sql/q07.sql`).*"
+        )
+    if any(k in ql for k in ["how many delivered", "delivered orders", "how many orders"]):
+        q1 = qs["q01"][0]
+        q3 = qs["q03"][0]
+        return (
+            f"**Delivered orders after cleaning (Q01, all 16 weeks):** "
+            f"**{int(q1['delivered_orders_all_16_weeks']):,}** (`{q1['min_order_date_ist']}` to `{q1['max_order_date_ist']}` IST). "
+            f"Since launch (W9–W16): `{int(q3['total_orders_since_launch']):,}` total "
+            f"(`{int(q3['night_orders']):,}` night, `{int(q3['day_orders']):,}` day). "
+            "*Source: Q01 & Q03 (`sql/q01.sql`, `sql/q03.sql`).*"
+        )
     if any(k in ql for k in ["margin", "cm", "profit", "unit econ"]):
         n_row = next(r for r in qs["q06"] if r["daypart"] == "night")
         d_row = next(r for r in qs["q06"] if r["daypart"] == "day")

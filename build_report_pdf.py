@@ -21,6 +21,7 @@ SECTIONS = [
     ("4. Answers to the 12 Business Questions — M3", "answers.md"),
     ("5. Experiment Readout & Novelty Check — M4", "experiment_readout.md"),
     ("6. AI Judgment & Verification Log — M7", "ai_log.md"),
+    ("7. Bonus: Day Behavior, 4-Week Forecast & Ask the Data Chat", "bonus_analysis.md"),
 ]
 
 
