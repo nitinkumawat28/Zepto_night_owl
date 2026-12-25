@@ -9,7 +9,7 @@ Engine: **DuckDB 2.0.1 + Python** (with independent `pandas` cross-check: **27/2
 
 - **Public GitHub Repo (SQL & code):** https://github.com/nitinkumawat28/Zepto_night_owl
 - **Public Report Doc (PDF in repo):** https://github.com/nitinkumawat28/Zepto_night_owl/blob/main/reports/Zippto_Night_Owl_Report.pdf
-- **Live Dashboard Link (Streamlit Cloud):** `<PASTE_YOUR_STREAMLIT_APP_URL>` *(deploy `app.py` on https://share.streamlit.io)*
+- **Live Dashboard Link (GitHub Pages):** https://nitinkumawat28.github.io/Zepto_night_owl/ *(Streamlit entrypoint also included at [app.py](app.py))*
 
 ---
 
