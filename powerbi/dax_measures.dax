@@ -1,0 +1,77 @@
+// Zippto Night Owl - Power BI DAX Measures
+// Paste into a dedicated "_Measures" table in Power BI Desktop.
+
+Orders = COUNTROWS(fact_orders)
+
+Gross GMV = SUM(fact_orders[gmv])
+
+Refunded GMV = SUM(fact_orders[refunded_gmv])
+
+Net GMV = SUM(fact_orders[net_gmv])
+
+AOV = DIVIDE([Gross GMV], [Orders], 0)
+
+Net Revenue = SUM(fact_orders[net_revenue])
+
+Net Revenue (After Refunds) = SUM(fact_orders[net_revenue_after_refunds])
+
+Rider Cost = SUM(fact_orders[rider_cost])
+
+Packaging Cost = SUM(fact_orders[packaging_cost])
+
+Night Store Cost =
+IF(
+    SELECTEDVALUE(fact_orders[hour_band]) IN { BLANK(), "00-03 Night" },
+    SUM(fact_store_nights[night_store_cost_inr]),
+    0
+)
+
+Contribution Margin (Total) =
+[Net Revenue] - [Rider Cost] - [Packaging Cost] - [Night Store Cost]
+
+Contribution Margin / Order =
+DIVIDE([Contribution Margin (Total)], [Orders], 0)
+
+Contribution Margin / Order (After Refunds) =
+DIVIDE(
+    [Net Revenue (After Refunds)] - [Rider Cost] - [Packaging Cost] - [Night Store Cost],
+    [Orders],
+    0
+)
+
+On-Time % =
+DIVIDE(
+    CALCULATE([Orders], fact_orders[is_on_time] = TRUE()),
+    [Orders],
+    0
+)
+
+Refund Rate % (GMV) =
+DIVIDE([Refunded GMV], [Gross GMV], 0)
+
+Unique Ordering Customers =
+DISTINCTCOUNT(fact_orders[customer_id])
+
+Repeat Customers (2+ Orders) =
+COUNTROWS(
+    FILTER(
+        VALUES(fact_orders[customer_id]),
+        CALCULATE([Orders]) >= 2
+    )
+)
+
+Repeat Rate % =
+DIVIDE([Repeat Customers (2+ Orders)], [Unique Ordering Customers], 0)
+
+Assigned Users =
+COUNTROWS(dim_customers)
+
+Orders / Assigned User =
+DIVIDE([Orders], [Assigned Users], 0)
+
+Night Orders / Assigned User =
+DIVIDE(
+    CALCULATE([Orders], fact_orders[is_night] = TRUE()),
+    [Assigned Users],
+    0
+)

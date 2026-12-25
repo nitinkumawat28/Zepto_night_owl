@@ -1,0 +1,502 @@
+{
+  "audit": [
+    {
+      "metric": "raw_orders",
+      "value": 340249
+    },
+    {
+      "metric": "exact_duplicate_rows",
+      "value": 1133
+    },
+    {
+      "metric": "non_exact_order_id_duplicate_rows",
+      "value": 2569
+    },
+    {
+      "metric": "total_duplicate_rows_removed",
+      "value": 3702
+    },
+    {
+      "metric": "utc_raw_rows",
+      "value": 102224
+    },
+    {
+      "metric": "orders_after_dedup",
+      "value": 336547
+    },
+    {
+      "metric": "test_rows_removed_after_dedup",
+      "value": 900
+    },
+    {
+      "metric": "refund_rows_separated_after_dedup",
+      "value": 10005
+    },
+    {
+      "metric": "cancelled_rows_excluded_after_dedup",
+      "value": 8661
+    },
+    {
+      "metric": "clean_delivered_orders",
+      "value": 316981
+    },
+    {
+      "metric": "unmatched_refunds",
+      "value": 0
+    },
+    {
+      "metric": "night_store_nights_total",
+      "value": 896
+    },
+    {
+      "metric": "night_store_nights_zero_orders",
+      "value": 0
+    },
+    {
+      "metric": "night_store_cost_total_inr",
+      "value": 2060800
+    }
+  ],
+  "questions": {
+    "q01": [
+      {
+        "delivered_orders_all_16_weeks": 316981,
+        "min_order_date_ist": "2026-08-03 00:00:00",
+        "max_order_date_ist": "2026-11-22 00:00:00"
+      }
+    ],
+    "q02": [
+      {
+        "rank": 1,
+        "city": "Bengaluru",
+        "delivered_orders": 58749,
+        "gross_gmv_inr": 32768928.7,
+        "refunded_gmv_inr": 645156.96,
+        "net_gmv_inr": 32123771.74,
+        "share_of_net_gmv_pct": 33.77
+      },
+      {
+        "rank": 2,
+        "city": "Mumbai",
+        "delivered_orders": 53326,
+        "gross_gmv_inr": 29750190.0,
+        "refunded_gmv_inr": 586162.51,
+        "net_gmv_inr": 29164027.49,
+        "share_of_net_gmv_pct": 30.66
+      },
+      {
+        "rank": 3,
+        "city": "Gurugram",
+        "delivered_orders": 31009,
+        "gross_gmv_inr": 17351666.92,
+        "refunded_gmv_inr": 334294.26,
+        "net_gmv_inr": 17017372.66,
+        "share_of_net_gmv_pct": 17.89
+      },
+      {
+        "rank": 4,
+        "city": "Hyderabad",
+        "delivered_orders": 30642,
+        "gross_gmv_inr": 17133019.82,
+        "refunded_gmv_inr": 317167.3,
+        "net_gmv_inr": 16815852.52,
+        "share_of_net_gmv_pct": 17.68
+      }
+    ],
+    "q03": [
+      {
+        "total_orders_since_launch": 173726,
+        "night_orders": 29343.0,
+        "day_orders": 144383.0,
+        "night_share_pct": 16.8904
+      }
+    ],
+    "q04": [
+      {
+        "daypart": "night",
+        "orders": 29343,
+        "total_gmv_inr": 13940154.26,
+        "avg_order_value_gmv_inr": 475.08,
+        "avg_net_gmv_after_refunds_inr": 462.16
+      },
+      {
+        "daypart": "day",
+        "orders": 144383,
+        "total_gmv_inr": 83063651.18,
+        "avg_order_value_gmv_inr": 575.3,
+        "avg_net_gmv_after_refunds_inr": 564.89
+      }
+    ],
+    "q05": [
+      {
+        "daypart": "night",
+        "orders": 29343,
+        "on_time_orders": 23566.0,
+        "on_time_pct": 80.31,
+        "avg_delivered_minutes": 12.51,
+        "avg_promised_minutes": 15.0
+      },
+      {
+        "daypart": "day",
+        "orders": 144383,
+        "on_time_orders": 96136.0,
+        "on_time_pct": 66.58,
+        "avg_delivered_minutes": 9.12,
+        "avg_promised_minutes": 10.0
+      }
+    ],
+    "q06": [
+      {
+        "daypart": "night",
+        "orders": 29343,
+        "store_nights": 896,
+        "zero_order_store_nights": 0.0,
+        "avg_net_revenue_per_order": 113.71,
+        "avg_rider_cost_per_order": 58.0,
+        "avg_packaging_cost_per_order": 7.0,
+        "total_night_store_cost_inr": 2060800.0,
+        "avg_night_store_cost_per_order": 70.23,
+        "contribution_margin_per_order_inr": -21.52,
+        "cm_per_order_after_refunds_inr": -24.36
+      },
+      {
+        "daypart": "day",
+        "orders": 144383,
+        "store_nights": 0,
+        "zero_order_store_nights": 0.0,
+        "avg_net_revenue_per_order": 138.99,
+        "avg_rider_cost_per_order": 34.81,
+        "avg_packaging_cost_per_order": 7.0,
+        "total_night_store_cost_inr": 0.0,
+        "avg_night_store_cost_per_order": 0.0,
+        "contribution_margin_per_order_inr": 97.17,
+        "cm_per_order_after_refunds_inr": 94.88
+      }
+    ],
+    "q07": [
+      {
+        "worst_margin_rank": 1,
+        "city": "Hyderabad",
+        "night_orders": 5061,
+        "store_nights": 224,
+        "avg_net_revenue": 114.65,
+        "avg_rider_cost": 58.0,
+        "avg_packaging_cost": 7.0,
+        "avg_night_store_cost": 101.8,
+        "cm_per_night_order_inr": -52.14,
+        "cm_per_night_order_after_refunds_inr": -54.67
+      },
+      {
+        "worst_margin_rank": 2,
+        "city": "Gurugram",
+        "night_orders": 5239,
+        "store_nights": 224,
+        "avg_net_revenue": 112.68,
+        "avg_rider_cost": 58.0,
+        "avg_packaging_cost": 7.0,
+        "avg_night_store_cost": 98.34,
+        "cm_per_night_order_inr": -50.65,
+        "cm_per_night_order_after_refunds_inr": -53.49
+      },
+      {
+        "worst_margin_rank": 3,
+        "city": "Mumbai",
+        "night_orders": 8973,
+        "store_nights": 224,
+        "avg_net_revenue": 113.01,
+        "avg_rider_cost": 58.0,
+        "avg_packaging_cost": 7.0,
+        "avg_night_store_cost": 57.42,
+        "cm_per_night_order_inr": -9.41,
+        "cm_per_night_order_after_refunds_inr": -12.34
+      },
+      {
+        "worst_margin_rank": 4,
+        "city": "Bengaluru",
+        "night_orders": 10070,
+        "store_nights": 224,
+        "avg_net_revenue": 114.39,
+        "avg_rider_cost": 58.0,
+        "avg_packaging_cost": 7.0,
+        "avg_night_store_cost": 51.16,
+        "cm_per_night_order_inr": -1.77,
+        "cm_per_night_order_after_refunds_inr": -4.69
+      }
+    ],
+    "q08": [
+      {
+        "night_customers": 8968,
+        "repeat_night_customers": 7687.0,
+        "night_repeat_rate_pct": 85.72,
+        "avg_night_orders_per_night_customer": 3.272
+      }
+    ],
+    "q09": [
+      {
+        "daypart": "night",
+        "orders": 29343,
+        "refunded_orders": 1357.0,
+        "total_gmv_inr": 13940154.26,
+        "total_refunded_gmv_inr": 378998.28,
+        "refund_rate_gmv_pct": 2.7188,
+        "refund_order_share_pct": 4.6246
+      },
+      {
+        "daypart": "day",
+        "orders": 144383,
+        "refunded_orders": 4320.0,
+        "total_gmv_inr": 83063651.18,
+        "total_refunded_gmv_inr": 1503782.75,
+        "refund_rate_gmv_pct": 1.8104,
+        "refund_order_share_pct": 2.992
+      }
+    ],
+    "q10": [
+      {
+        "category": "total_removed",
+        "rows_removed": 3702
+      },
+      {
+        "category": "exact_full_row_copies",
+        "rows_removed": 1133
+      },
+      {
+        "category": "non_exact_same_order_id",
+        "rows_removed": 2569
+      },
+      {
+        "category": "status_refunded",
+        "rows_removed": 123
+      },
+      {
+        "category": "status_delivered",
+        "rows_removed": 3477
+      },
+      {
+        "category": "status_cancelled",
+        "rows_removed": 102
+      },
+      {
+        "category": "test_rows_duplicated",
+        "rows_removed": 17
+      }
+    ],
+    "q11": [
+      {
+        "raw_total_rows": 340249,
+        "utc_raw_rows_by_z_suffix": 102224.0,
+        "utc_raw_rows_by_legacy_pos": 102224.0,
+        "utc_share_pct": 30.04
+      }
+    ],
+    "q12": [
+      {
+        "experiment_group": "free_delivery",
+        "assigned_users": 21098,
+        "users_with_night_order": 4542.0,
+        "total_night_orders": 15754.0,
+        "night_orders_per_assigned_user": 0.746706,
+        "free_delivery_lift_pct": 14.85
+      },
+      {
+        "experiment_group": "control",
+        "assigned_users": 20902,
+        "users_with_night_order": 4426.0,
+        "total_night_orders": 13589.0,
+        "night_orders_per_assigned_user": 0.650129,
+        "free_delivery_lift_pct": 14.85
+      }
+    ]
+  },
+  "crosscheck": [
+    {
+      "check": "Q01 delivered orders (16w)",
+      "duckdb": 316981.0,
+      "pandas": 316981.0,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q02 net GMV Bengaluru",
+      "duckdb": 32123771.74,
+      "pandas": 32123771.74,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q02 net GMV Mumbai",
+      "duckdb": 29164027.49,
+      "pandas": 29164027.49,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q02 net GMV Gurugram",
+      "duckdb": 17017372.66,
+      "pandas": 17017372.66,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q02 net GMV Hyderabad",
+      "duckdb": 16815852.52,
+      "pandas": 16815852.52,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q03 night share %",
+      "duckdb": 16.8904,
+      "pandas": 16.890391,
+      "diff": 9e-06,
+      "match": true
+    },
+    {
+      "check": "Q04 AOV night",
+      "duckdb": 475.08,
+      "pandas": 475.075972,
+      "diff": 0.004028,
+      "match": true
+    },
+    {
+      "check": "Q04 AOV day",
+      "duckdb": 575.3,
+      "pandas": 575.300771,
+      "diff": 0.000771,
+      "match": true
+    },
+    {
+      "check": "Q05 on-time % night",
+      "duckdb": 80.31,
+      "pandas": 80.31217,
+      "diff": 0.00217,
+      "match": true
+    },
+    {
+      "check": "Q05 on-time % day",
+      "duckdb": 66.58,
+      "pandas": 66.584016,
+      "diff": 0.004016,
+      "match": true
+    },
+    {
+      "check": "Q06 CM/order night",
+      "duckdb": -21.52,
+      "pandas": -21.521775,
+      "diff": 0.001775,
+      "match": true
+    },
+    {
+      "check": "Q06 CM/order after refunds night",
+      "duckdb": -24.36,
+      "pandas": -24.363325,
+      "diff": 0.003325,
+      "match": true
+    },
+    {
+      "check": "Q06 CM/order day",
+      "duckdb": 97.17,
+      "pandas": 97.174278,
+      "diff": 0.004278,
+      "match": true
+    },
+    {
+      "check": "Q06 CM/order after refunds day",
+      "duckdb": 94.88,
+      "pandas": 94.882926,
+      "diff": 0.002926,
+      "match": true
+    },
+    {
+      "check": "Q07 CM/night order Hyderabad",
+      "duckdb": -52.14,
+      "pandas": -52.143089,
+      "diff": 0.003089,
+      "match": true
+    },
+    {
+      "check": "Q07 CM/night order Gurugram",
+      "duckdb": -50.65,
+      "pandas": -50.654696,
+      "diff": 0.004696,
+      "match": true
+    },
+    {
+      "check": "Q07 CM/night order Mumbai",
+      "duckdb": -9.41,
+      "pandas": -9.408401,
+      "diff": 0.001599,
+      "match": true
+    },
+    {
+      "check": "Q07 CM/night order Bengaluru",
+      "duckdb": -1.77,
+      "pandas": -1.769188,
+      "diff": 0.000812,
+      "match": true
+    },
+    {
+      "check": "Q08 night repeat rate %",
+      "duckdb": 85.72,
+      "pandas": 85.715879,
+      "diff": 0.004121,
+      "match": true
+    },
+    {
+      "check": "Q09 refund rate % night",
+      "duckdb": 2.7188,
+      "pandas": 2.718752,
+      "diff": 4.8e-05,
+      "match": true
+    },
+    {
+      "check": "Q09 refund rate % day",
+      "duckdb": 1.8104,
+      "pandas": 1.810398,
+      "diff": 2e-06,
+      "match": true
+    },
+    {
+      "check": "Q10 total duplicates removed",
+      "duckdb": 3702.0,
+      "pandas": 3702.0,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q10 exact duplicates",
+      "duckdb": 1133.0,
+      "pandas": 1133.0,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q11 UTC raw rows",
+      "duckdb": 102224.0,
+      "pandas": 102224.0,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q12 night orders/user free_delivery",
+      "duckdb": 0.746706,
+      "pandas": 0.746706,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q12 night orders/user control",
+      "duckdb": 0.650129,
+      "pandas": 0.650129,
+      "diff": 0.0,
+      "match": true
+    },
+    {
+      "check": "Q12 lift %",
+      "duckdb": 14.85,
+      "pandas": 14.854998,
+      "diff": 0.004998,
+      "match": true
+    }
+  ]
+}

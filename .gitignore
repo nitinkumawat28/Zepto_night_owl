@@ -1,0 +1,19 @@
+# Raw data files (never commit to public repo)
+orders.csv
+customers.csv
+stores.csv
+riders.csv
+experiment_assignment.csv
+cost_rider_by_hour.csv
+cost_sheet.json
+data/
+
+# Local Power BI exported CSVs (60 MB+ generated locally by export_powerbi_data.py)
+powerbi/data/*.csv
+
+# Generated database & Python artifacts
+*.duckdb
+*.duckdb.wal
+__pycache__/
+*.pyc
+.venv/

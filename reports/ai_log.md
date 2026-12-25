@@ -1,0 +1,18 @@
+# AI Work Log — Zippto Night Owl
+
+## What was done
+1. **Step 1 — Profile:** Read [questions.md](../questions.md), [README.md](../README.md), [cost_sheet.json](../cost_sheet.json), [cost_rider_by_hour.csv](../cost_rider_by_hour.csv), and [stores.csv](../stores.csv). Profiled all 6 CSV tables (`orders.csv`, `customers.csv`, `stores.csv`, `riders.csv`, `experiment_assignment.csv`, `cost_rider_by_hour.csv`) for schema, row counts, key uniqueness, date ranges, nulls, and categorical values.
+2. **Step 2 — Clean:** Installed `duckdb 2.0.1` and authored [sql/01_cleaning.sql](../sql/01_cleaning.sql) to ingest raw data without editing any source file, convert UTC (`legacy_pos` / `'Z'` suffix) timestamps to IST **before** filtering, normalize city spellings, perform two-stage deduplication, separate `REFUNDED` rows (`-R` suffix stripped to link to original `order_id`), exclude test rows (`C_TEST_QA`) and cancelled rows, build the full `16 × 56` `night_store_nights` grid, and produce `dq_audit`.
+3. **Step 3 — 12 Questions:** Authored [sql/q01.sql](../sql/q01.sql) through [sql/q12.sql](../sql/q12.sql) and [run_all.py](../run_all.py) to rebuild `zippto.duckdb`, run join-safety assertions, execute all 12 queries, and cross-check every metric against an independent `pandas` implementation.
+4. **Deliverables:** Wrote [reports/data_quality.md](data_quality.md), [reports/answers.md](answers.md), [reports/results.json](results.json), updated [README.md](../README.md), and added [.gitignore](../.gitignore).
+
+## How results were checked
+- **Join multiplication checks:** Verified `COUNT(*)` before and after joins for `clean_delivered_orders` (`316,981` = `316,981`) and `experiment_users_clean` (`42,000` = `42,000`).
+- **Row-count reconciliation:** `340,249 − 1,133 − 2,569 − 900 − 10,005 − 8,661 = 316,981` exact.
+- **Refund linkage audit:** `0` unmatched refunds (`10,005 / 10,005` matched a `DELIVERED` order after stripping `-R`).
+- **Independent cross-check:** `run_all.py` recomputed all 12 questions in `pandas` and asserted agreement across **27 numeric checks** — all **27/27 PASSED** with zero mismatches (max rounding diff ≤ 0.005).
+
+## Mistakes found & fixed during the work
+1. **Refund key discovery (Step 1):** Documentation said refunds are "linked by `order_id`", but raw `REFUNDED` rows use a `-R` suffix (e.g., `O0306630-R`). Caught during profiling; fixed by stripping `-R` via `REGEXP_REPLACE(order_id, '-R$', '')`.
+2. **Helper column inside `drop_duplicates()` (Step 2 exploration):** In a quick exploratory Python snippet, adding `is_exact_dup` before calling `drop_duplicates()` caused exact-dup rows to stay separate in the follow-up printout. Caught immediately and re-ran cleanly without the helper column.
+3. **Non-deterministic `exact_rn` vs `oid_rn` overlap in `sql/01_cleaning.sql` (Step 3 first run):** On the first run of `run_all.py`, `exact_duplicate_rows` (`1,133`) + `non_exact_order_id_duplicate_rows` (`2,835`) summed to `3,968` instead of `3,702` because `ROW_NUMBER()` for `exact_rn` used a non-unique `ORDER BY order_id`, picking a different survivor than `oid_rn`. Caught immediately from the audit table, refactored into a clean two-stage CTE (`exact_flagged` → `oid_flagged` over `exact_rn = 1`), and re-ran `run_all.py` so `1,133 + 2,569 = 3,702` exactly.
